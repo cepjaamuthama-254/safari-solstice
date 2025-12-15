@@ -10,6 +10,7 @@ import heroBeach from '@/assets/hero-beach.jpg';
 import mpesaLogo from '@/assets/mpesa-logo.png';
 import paymentMethods from '@/assets/payment-methods.png';
 import paypalLogo from '@/assets/paypal-logo.png';
+import { supabase } from '@/integrations/supabase/client';
 
 const Contact = () => {
   const { toast } = useToast();
@@ -27,34 +28,25 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      // For cPanel deployment: /api/contact-mail.php will resolve correctly
-      const response = await fetch('/api/contact-mail.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+      // Call edge function for contact form submission
+      const { data, error } = await supabase.functions.invoke('send-contact-email', {
+        body: formData,
       });
 
-      const result = await response.json();
-
-      if (response.ok) {
-        toast({
-          title: "Message Sent!",
-          description: "Thank you for contacting us. We'll get back to you soon.",
-        });
-        setFormData({ name: '', email: '', phone: '', package: '', message: '' });
-      } else {
-        toast({
-          title: "Error",
-          description: result.error || "Failed to send message. Please try again.",
-          variant: "destructive",
-        });
+      if (error) {
+        throw error;
       }
-    } catch (error) {
+
+      toast({
+        title: "Message Sent!",
+        description: data?.message || "Thank you for contacting us. We'll get back to you soon.",
+      });
+      setFormData({ name: '', email: '', phone: '', package: '', message: '' });
+    } catch (error: any) {
+      console.error('Contact form error:', error);
       toast({
         title: "Error",
-        description: "Failed to send message. Please try again.",
+        description: error.message || "Failed to send message. Please try again.",
         variant: "destructive",
       });
     } finally {
