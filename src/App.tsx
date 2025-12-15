@@ -29,10 +29,6 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminGallery from "./pages/admin/AdminGallery";
 import AdminContacts from "./pages/admin/AdminContacts";
 import ImageBackgroundRemover from "./components/ImageBackgroundRemover";
-import SupabaseAdminLogin from "./pages/admin/SupabaseAdminLogin";
-import SupabaseAdminDashboard from "./pages/admin/SupabaseAdminDashboard";
-import SupabaseAdminPackages from "./pages/admin/SupabaseAdminPackages";
-import SupabasePackageEditor from "./pages/admin/SupabasePackageEditor";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -56,16 +52,9 @@ const App = () => (
           <BrowserRouter>
             <AdminAuthProvider>
               <Routes>
-              {/* Supabase Admin routes (new CMS) */}
-              <Route path="/admin" element={<SupabaseAdminLogin />} />
-              <Route path="/admin/dashboard" element={<SupabaseAdminDashboard />} />
-              <Route path="/admin/packages" element={<SupabaseAdminPackages />} />
-              <Route path="/admin/packages/new" element={<SupabasePackageEditor />} />
-              <Route path="/admin/packages/:id" element={<SupabasePackageEditor />} />
-              
-              {/* Legacy Admin routes (PHP backend) */}
-              <Route path="/admin-legacy/login" element={<AdminLogin />} />
-              <Route path="/admin-legacy" element={<AdminLayout />}>
+              {/* Admin routes */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="packages" element={<AdminPackages />} />
                 <Route path="packages/new" element={<AdminPackageEditor />} />
