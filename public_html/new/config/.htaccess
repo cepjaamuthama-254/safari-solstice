@@ -1,0 +1,18 @@
+# CRITICAL: Protect config directory - deny ALL web access
+# This prevents credentials from being exposed
+
+# Deny access to everything in this directory
+Order Deny,Allow
+Deny from all
+
+# Additional protection for all file types
+<FilesMatch ".*">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Explicitly block common config file extensions
+<FilesMatch "\.(php|sql|ini|conf|json|env|htaccess|htpasswd)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>

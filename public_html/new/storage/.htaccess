@@ -1,0 +1,18 @@
+# CRITICAL: Protect storage directory - deny ALL web access
+# This prevents credentials and sensitive data from being exposed
+
+# Deny access to everything in this directory
+Order Deny,Allow
+Deny from all
+
+# Block access to all files
+<FilesMatch ".*">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Explicitly block PHP and JSON files
+<FilesMatch "\.(php|json|sql|ini|conf)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>

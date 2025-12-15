@@ -1,0 +1,214 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, Award, Shield, Users, Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import SEO from '@/components/SEO';
+import { packages } from '@/data/packages';
+import heroSafari from '@/assets/hero-safari.jpg';
+
+const Index = () => {
+  const featuredPackages = packages.filter((pkg) => pkg.featured).slice(0, 6);
+
+  return (
+    <>
+      <SEO />
+      {/* Hero Section */}
+      <section className="relative h-screen flex items-center justify-center overflow-hidden">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster={heroSafari}
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src="/videos/hero-video.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/70" />
+        
+        <div className="relative z-10 text-center text-white px-4 animate-fade-in">
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
+            Discover the Wild Beauty of <br />
+            <span className="text-accent drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">East Africa</span>
+          </h1>
+          <p className="text-xl md:text-2xl mb-8 text-gray-100 max-w-2xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            Unforgettable safari adventures, pristine beaches, and cultural journeys await you
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link to="/packages">
+              <Button size="lg" className="bg-accent hover:bg-gold-shimmer text-accent-foreground text-lg px-8 py-6">
+                Explore Packages
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+            <a href="https://wa.me/254732210344?text=Hello%20Bush%20%26%20Wine%20Adventures" target="_blank" rel="noopener noreferrer">
+              <Button size="lg" variant="outline" className="text-lg px-8 py-6 bg-white/10 hover:bg-white/20 text-white border-white">
+                WhatsApp Us
+              </Button>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust Badges */}
+      <section className="py-12 bg-primary/5">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <div className="flex items-center gap-4 justify-center">
+              <Award className="h-12 w-12 text-accent" />
+              <div>
+                <h3 className="font-semibold text-lg text-foreground">Licensed Agent</h3>
+                <p className="text-sm text-primary">Certified & Trusted</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4 justify-center">
+              <Shield className="h-12 w-12 text-accent" />
+              <div>
+                <h3 className="font-semibold text-lg text-foreground">Secure Booking</h3>
+                <p className="text-sm text-primary">Safe & Reliable</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4 justify-center">
+              <Users className="h-12 w-12 text-accent" />
+              <div>
+                <h3 className="font-semibold text-lg text-foreground">Expert Guides</h3>
+                <p className="text-sm text-primary">Local Knowledge</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Packages */}
+      <section className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12 animate-fade-in">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Featured Adventures</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Handpicked experiences for unforgettable memories
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {featuredPackages.map((pkg, idx) => (
+              <Card
+                key={pkg.id}
+                className="overflow-hidden card-hover animate-scale-in"
+                style={{ animationDelay: `${idx * 0.1}s` }}
+              >
+                <div className="h-64 bg-cover bg-center" style={{ backgroundImage: `url('${pkg.featured_image}')` }}>
+                  <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                    <div className="text-white">
+                      <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
+                        {pkg.category.toUpperCase()}
+                      </span>
+                      <h3 className="text-2xl font-bold">{pkg.title}</h3>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <p className="text-muted-foreground mb-4">{pkg.summary}</p>
+                  <div className="flex items-center justify-between">
+                    <div className="text-2xl font-bold text-primary">
+                      {pkg.price_usd ? `$${pkg.price_usd}` : `KES ${pkg.price_kes?.toLocaleString()}`}
+                    </div>
+                    <Link to={`/packages/${pkg.slug}`}>
+                      <Button variant="outline">View Details</Button>
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <div className="text-center mt-12">
+            <Link to="/packages">
+              <Button size="lg" className="bg-primary hover:bg-primary-hover">
+                View All Packages
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-20 bg-primary/5">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">What Our Guests Say</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {[
+              {
+                name: 'Charlie',
+                text: 'Honest and devoted to their customers; I was charged twice at a shop and Dan got into contact with them and made sure I was refunded. Overall very nicely handled, things went smoothly. Nice to have the logistics cared for so we could just sit back and enjoy the beautiful views.',
+                rating: 5,
+              },
+              {
+                name: 'Valdemar Wijkmark',
+                text: 'Dan from Bush & Wine Adventures has been an excellent contact and organizer for our Amboseli Safari trip. The trip went smoothly with reasonable prices. The Safari guide Ian left us satisfied and answered all our questions during the trip.',
+                rating: 5,
+              },
+              {
+                name: "George Ng'ang'a",
+                text: "If you're looking for an authentic Kenyan escape that perfectly blends nature, culture, and comfort, Bush and Wine Adventure is the place to be! From the moment you arrive, you're welcomed with warm hospitality and breathtaking views of the countryside.",
+                rating: 5,
+              },
+              {
+                name: 'Emily Siringi',
+                text: 'It was amazing, loved everything about the place. The service was great and amazing. Dan is the best. He ensured everything was smooth and perfect 👌. Be blessed Dan for making my trip to capetown one to remember ♥️.',
+                rating: 5,
+              },
+              {
+                name: 'James Mwangi',
+                text: 'Bush & Wine Adventures made our family safari unforgettable! The attention to detail, from accommodation to game drives, was exceptional. Our children loved every moment. Already planning our next trip with them!',
+                rating: 5,
+              },
+              {
+                name: 'Sarah Thompson',
+                text: 'Professional service from start to finish. The beach holiday package at Diani was exactly what we needed - pristine beaches, great food, and wonderful hospitality. Thank you for making our anniversary special!',
+                rating: 5,
+              },
+            ].map((testimonial, idx) => (
+              <Card key={idx} className="p-6 animate-fade-in bg-card" style={{ animationDelay: `${idx * 0.1}s` }}>
+                <div className="flex gap-1 mb-4">
+                  {Array.from({ length: testimonial.rating }).map((_, i) => (
+                    <Star key={i} className="h-5 w-5 fill-accent text-accent" />
+                  ))}
+                </div>
+                <p className="text-foreground/80 mb-4 italic">"{testimonial.text}"</p>
+                <p className="font-semibold text-foreground">— {testimonial.name}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 bg-primary text-white relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 hero-pattern" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6">Ready for Your Adventure?</h2>
+          <p className="text-xl mb-8 max-w-2xl mx-auto text-gray-100">
+            Book your dream safari or beach getaway today. Our team is ready to help you create unforgettable memories.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link to="/contact">
+              <Button size="lg" className="bg-accent hover:bg-gold-shimmer text-accent-foreground text-lg px-8">
+                Book Now
+              </Button>
+            </Link>
+            <a href="tel:+254732210344">
+              <Button size="lg" variant="outline" className="text-lg px-8 bg-white/10 hover:bg-white/20 border-white">
+                Call Us Now
+              </Button>
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default Index;

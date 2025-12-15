@@ -1,0 +1,11 @@
+# Protect admin credentials file
+<Files "credentials.php">
+    Order Deny,Allow
+    Deny from all
+</Files>
+
+# Allow access to admin pages
+<FilesMatch "^(index|login|settings)\.php$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>

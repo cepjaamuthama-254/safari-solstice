@@ -1,0 +1,16 @@
+# Protect API directory
+<Files "*.php">
+    # Allow PHP execution
+</Files>
+
+# Block access to configuration file
+<Files ".mail-config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Protect log files
+<Files "*.log">
+    Order allow,deny
+    Deny from all
+</Files>
