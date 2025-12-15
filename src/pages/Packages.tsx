@@ -54,10 +54,15 @@ const Packages = () => {
     return `${pkg.currency} ${pkg.price.toLocaleString()}`;
   };
 
-  const formatStaticPrice = (pkg: Package) => {
-    if (pkg.price_usd) return `$${pkg.price_usd.toLocaleString()}`;
-    if (pkg.price_kes) return `KES ${pkg.price_kes.toLocaleString()}`;
-    return null;
+  // Helper function to get proper image URL from static package
+  // This handles both imported modules and URL strings
+  const getImageUrl = (image: string): string => {
+    // If it's already a URL (http/https) or a path starting with /, use as-is
+    if (image.startsWith('http') || image.startsWith('/')) {
+      return image;
+    }
+    // Otherwise it's an imported module (already resolved to URL by bundler)
+    return image;
   };
 
   return (
@@ -155,11 +160,16 @@ const Packages = () => {
               {filteredStaticPackages.map((pkg) => (
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div 
-                    className="h-64 bg-cover bg-center"
+                    className="h-64 bg-cover bg-center relative"
                     style={{ 
-                      backgroundImage: `url('${pkg.featured_image}')` 
+                      backgroundImage: `url('${getImageUrl(pkg.featured_image)}')` 
                     }}
                   >
+                    {/* Fallback gradient if image fails to load */}
+                    <div 
+                      className="absolute inset-0 bg-gradient-to-br from-primary/80 to-accent/60"
+                      style={{ zIndex: -1 }}
+                    />
                     <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
                         <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
