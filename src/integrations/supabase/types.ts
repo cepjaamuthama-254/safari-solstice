@@ -46,66 +46,39 @@ export type Database = {
       }
       tour_packages: {
         Row: {
-          category: string | null
           created_at: string
+          currency: string
           description: string | null
           duration: string | null
-          exclusions: string[] | null
-          gallery_images: string[] | null
-          highlights: string[] | null
           id: string
           image_url: string | null
-          inclusions: string[] | null
           is_active: boolean
-          is_featured: boolean
-          location: string | null
-          name: string
           price: number
-          short_description: string | null
-          slug: string
-          sort_order: number | null
+          title: string
           updated_at: string
         }
         Insert: {
-          category?: string | null
           created_at?: string
+          currency?: string
           description?: string | null
           duration?: string | null
-          exclusions?: string[] | null
-          gallery_images?: string[] | null
-          highlights?: string[] | null
           id?: string
           image_url?: string | null
-          inclusions?: string[] | null
           is_active?: boolean
-          is_featured?: boolean
-          location?: string | null
-          name: string
           price?: number
-          short_description?: string | null
-          slug: string
-          sort_order?: number | null
+          title: string
           updated_at?: string
         }
         Update: {
-          category?: string | null
           created_at?: string
+          currency?: string
           description?: string | null
           duration?: string | null
-          exclusions?: string[] | null
-          gallery_images?: string[] | null
-          highlights?: string[] | null
           id?: string
           image_url?: string | null
-          inclusions?: string[] | null
           is_active?: boolean
-          is_featured?: boolean
-          location?: string | null
-          name?: string
           price?: number
-          short_description?: string | null
-          slug?: string
-          sort_order?: number | null
+          title?: string
           updated_at?: string
         }
         Relationships: []
