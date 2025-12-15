@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '@/services/api';
+import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import { packages as staticPackages } from '@/data/packages';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Package, Calendar, FileCode, Database, RefreshCw, ArrowRight } from 'lucide-react';
@@ -8,45 +8,19 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState({
-    totalPackages: 0,
-    publishedPackages: 0,
-    draftPackages: 0,
-    totalBookings: 0,
-    pendingBookings: 0,
-  });
-  const [recentBookings, setRecentBookings] = useState<any[]>([]);
+  const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [backendAvailable, setBackendAvailable] = useState(true);
 
   const loadDashboardData = useCallback(async (showRefreshing = false) => {
     try {
       if (showRefreshing) setRefreshing(true);
-      
-      const [packages, bookings] = await Promise.all([
-        api.getAdminPackages().catch(() => []),
-        api.getAdminBookings().catch(() => []),
-      ]);
-
-      const packagesArray = Array.isArray(packages) ? packages : [];
-      const bookingsArray = Array.isArray(bookings) ? bookings : [];
-
-      setStats({
-        totalPackages: packagesArray.length,
-        publishedPackages: packagesArray.filter((p: any) => p.published).length,
-        draftPackages: packagesArray.filter((p: any) => !p.published).length,
-        totalBookings: bookingsArray.length,
-        pendingBookings: bookingsArray.filter((b: any) => b.status === 'pending').length,
-      });
-
-      setRecentBookings(bookingsArray.slice(0, 5));
-      setBackendAvailable(packagesArray.length > 0 || bookingsArray.length > 0);
+      const packages = await supabasePackagesService.getAllPackages();
+      setSupabasePackages(packages);
       setLastUpdated(new Date());
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
-      setBackendAvailable(false);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -57,7 +31,6 @@ export default function AdminDashboard() {
     loadDashboardData();
   }, [loadDashboardData]);
 
-  // Auto-refresh every 30 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       loadDashboardData();
@@ -72,6 +45,9 @@ export default function AdminDashboard() {
       </div>
     );
   }
+
+  const activePackages = supabasePackages.filter(p => p.is_active).length;
+  const inactivePackages = supabasePackages.filter(p => !p.is_active).length;
 
   return (
     <div className="space-y-6">
@@ -111,32 +87,30 @@ export default function AdminDashboard() {
             <div className="text-center p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
               <FileCode className="h-8 w-8 mx-auto text-blue-500 mb-2" />
               <p className="text-3xl font-bold text-blue-500">{staticPackages.length}</p>
-              <p className="text-sm text-muted-foreground">Frontend Packages</p>
+              <p className="text-sm text-muted-foreground">Static Packages</p>
             </div>
             <div className="text-center p-4 bg-green-50 dark:bg-green-950 rounded-lg">
               <Database className="h-8 w-8 mx-auto text-green-500 mb-2" />
-              <p className="text-3xl font-bold text-green-500">{stats.totalPackages}</p>
-              <p className="text-sm text-muted-foreground">Backend Packages</p>
+              <p className="text-3xl font-bold text-green-500">{supabasePackages.length}</p>
+              <p className="text-sm text-muted-foreground">Supabase Packages</p>
             </div>
             <div className="text-center p-4 bg-primary/10 rounded-lg">
-              <p className="text-3xl font-bold text-primary">{stats.publishedPackages}</p>
-              <p className="text-sm text-muted-foreground">Published</p>
+              <p className="text-3xl font-bold text-primary">{activePackages}</p>
+              <p className="text-sm text-muted-foreground">Active</p>
             </div>
             <div className="text-center p-4 bg-muted rounded-lg">
-              <p className="text-3xl font-bold">{stats.draftPackages}</p>
-              <p className="text-sm text-muted-foreground">Drafts</p>
+              <p className="text-3xl font-bold">{inactivePackages}</p>
+              <p className="text-sm text-muted-foreground">Inactive</p>
             </div>
           </div>
           
           <div className="mt-4 flex items-center justify-between p-3 bg-muted/50 rounded-lg">
             <div className="flex items-center gap-2">
-              <Badge variant={backendAvailable ? 'default' : 'destructive'}>
-                {backendAvailable ? 'Backend Connected' : 'Backend Offline'}
-              </Badge>
+              <Badge variant="default">Supabase Connected</Badge>
               <span className="text-sm text-muted-foreground">
-                {stats.totalPackages === 0 
-                  ? 'No packages in backend yet' 
-                  : `${stats.totalPackages} packages synced`}
+                {supabasePackages.length === 0 
+                  ? 'No packages in database yet' 
+                  : `${supabasePackages.length} packages in database`}
               </span>
             </div>
             <Link to="/admin/packages">
@@ -152,39 +126,39 @@ export default function AdminDashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Backend Packages</CardTitle>
+            <CardTitle className="text-sm font-medium">Supabase Packages</CardTitle>
             <Database className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalPackages}</div>
+            <div className="text-2xl font-bold">{supabasePackages.length}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.publishedPackages} published, {stats.draftPackages} drafts
+              {activePackages} active, {inactivePackages} inactive
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Bookings</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalBookings}</div>
-            <p className="text-xs text-muted-foreground">
-              {stats.pendingBookings} pending
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Frontend Packages</CardTitle>
+            <CardTitle className="text-sm font-medium">Static Packages</CardTitle>
             <FileCode className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-500">{staticPackages.length}</div>
             <p className="text-xs text-muted-foreground">
-              Static data in code
+              Hardcoded data (fallback)
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Active on Website</CardTitle>
+            <Package className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-primary">{activePackages}</div>
+            <p className="text-xs text-muted-foreground">
+              Visible to visitors
             </p>
           </CardContent>
         </Card>
@@ -196,12 +170,12 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {stats.totalPackages === staticPackages.length ? '✓' : '—'}
+              {supabasePackages.length > 0 ? '✓' : '—'}
             </div>
             <p className="text-xs text-muted-foreground">
-              {stats.totalPackages === staticPackages.length 
-                ? 'All synced' 
-                : `${Math.abs(staticPackages.length - stats.totalPackages)} difference`}
+              {supabasePackages.length > 0 
+                ? 'Using Supabase CMS' 
+                : 'Using static data'}
             </p>
           </CardContent>
         </Card>
@@ -209,36 +183,35 @@ export default function AdminDashboard() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent Bookings</CardTitle>
+          <CardTitle>Quick Actions</CardTitle>
         </CardHeader>
         <CardContent>
-          {recentBookings.length === 0 ? (
-            <p className="text-muted-foreground text-center py-4">No bookings yet</p>
-          ) : (
-            <div className="space-y-4">
-              {recentBookings.map((booking) => (
-                <div key={booking.id} className="flex items-center justify-between border-b pb-3 last:border-0">
-                  <div>
-                    <p className="font-medium">{booking.name}</p>
-                    <p className="text-sm text-muted-foreground">{booking.package_title || booking.package}</p>
-                  </div>
-                  <div className="text-right">
-                    <Badge variant={booking.status === 'pending' ? 'secondary' : 'default'}>
-                      {booking.status}
-                    </Badge>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {new Date(booking.created_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-              ))}
-              <Link to="/admin/bookings">
-                <Button variant="outline" className="w-full">
-                  View All Bookings
-                </Button>
-              </Link>
-            </div>
-          )}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Link to="/admin/packages">
+              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
+                <Package className="h-6 w-6" />
+                <span>Manage Packages</span>
+              </Button>
+            </Link>
+            <Link to="/admin/packages/new">
+              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
+                <Database className="h-6 w-6" />
+                <span>Add New Package</span>
+              </Button>
+            </Link>
+            <Link to="/admin/gallery">
+              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
+                <FileCode className="h-6 w-6" />
+                <span>Gallery</span>
+              </Button>
+            </Link>
+            <Link to="/admin/settings">
+              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
+                <Calendar className="h-6 w-6" />
+                <span>Settings</span>
+              </Button>
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

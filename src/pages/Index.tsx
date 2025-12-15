@@ -1,13 +1,35 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, Shield, Users, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
-import { packages } from '@/data/packages';
+import { packages as staticPackages } from '@/data/packages';
+import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import heroSafari from '@/assets/hero-safari.jpg';
 
 const Index = () => {
-  const featuredPackages = packages.filter((pkg) => pkg.featured).slice(0, 6);
+  const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadPackages() {
+      try {
+        const data = await supabasePackagesService.getPublishedPackages();
+        setSupabasePackages(data);
+      } catch (error) {
+        console.error('Failed to load Supabase packages:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadPackages();
+  }, []);
+
+  // Use Supabase packages if available, otherwise fall back to static featured packages
+  const useSupabase = supabasePackages.length > 0;
+  const featuredStaticPackages = staticPackages.filter((pkg) => pkg.featured).slice(0, 6);
+  const featuredPackages = useSupabase ? supabasePackages.slice(0, 6) : featuredStaticPackages;
 
   return (
     <>
@@ -90,35 +112,78 @@ const Index = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredPackages.map((pkg, idx) => (
-              <Card
-                key={pkg.id}
-                className="overflow-hidden card-hover animate-scale-in"
-                style={{ animationDelay: `${idx * 0.1}s` }}
-              >
-                <div className="h-64 bg-cover bg-center" style={{ backgroundImage: `url('${pkg.featured_image}')` }}>
-                  <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                    <div className="text-white">
-                      <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
-                        {pkg.category.toUpperCase()}
-                      </span>
-                      <h3 className="text-2xl font-bold">{pkg.title}</h3>
+            {useSupabase ? (
+              // Supabase packages
+              supabasePackages.slice(0, 6).map((pkg, idx) => (
+                <Card
+                  key={pkg.id}
+                  className="overflow-hidden card-hover animate-scale-in"
+                  style={{ animationDelay: `${idx * 0.1}s` }}
+                >
+                  <div 
+                    className="h-64 bg-cover bg-center" 
+                    style={{ 
+                      backgroundImage: pkg.image_url 
+                        ? `url('${pkg.image_url}')` 
+                        : 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)/0.7) 100%)'
+                    }}
+                  >
+                    <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                      <div className="text-white">
+                        {pkg.duration && (
+                          <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
+                            {pkg.duration.toUpperCase()}
+                          </span>
+                        )}
+                        <h3 className="text-2xl font-bold">{pkg.title}</h3>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="p-6">
-                  <p className="text-muted-foreground mb-4">{pkg.summary}</p>
-                  <div className="flex items-center justify-between">
-                    <div className="text-2xl font-bold text-primary">
-                      {pkg.price_usd ? `$${pkg.price_usd}` : `KES ${pkg.price_kes?.toLocaleString()}`}
+                  <div className="p-6">
+                    <p className="text-muted-foreground mb-4 line-clamp-2">{pkg.description}</p>
+                    <div className="flex items-center justify-between">
+                      <div className="text-2xl font-bold text-primary">
+                        {pkg.currency === 'USD' ? `$${pkg.price}` : `KES ${pkg.price.toLocaleString()}`}
+                      </div>
+                      <Link to={`/contact?package=${encodeURIComponent(pkg.title)}`}>
+                        <Button variant="outline">Inquire</Button>
+                      </Link>
                     </div>
-                    <Link to={`/packages/${pkg.slug}`}>
-                      <Button variant="outline">View Details</Button>
-                    </Link>
                   </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              ))
+            ) : (
+              // Static packages (fallback)
+              featuredStaticPackages.map((pkg, idx) => (
+                <Card
+                  key={pkg.id}
+                  className="overflow-hidden card-hover animate-scale-in"
+                  style={{ animationDelay: `${idx * 0.1}s` }}
+                >
+                  <div className="h-64 bg-cover bg-center" style={{ backgroundImage: `url('${pkg.featured_image}')` }}>
+                    <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                      <div className="text-white">
+                        <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
+                          {pkg.category.toUpperCase()}
+                        </span>
+                        <h3 className="text-2xl font-bold">{pkg.title}</h3>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-6">
+                    <p className="text-muted-foreground mb-4">{pkg.summary}</p>
+                    <div className="flex items-center justify-between">
+                      <div className="text-2xl font-bold text-primary">
+                        {pkg.price_usd ? `$${pkg.price_usd}` : `KES ${pkg.price_kes?.toLocaleString()}`}
+                      </div>
+                      <Link to={`/packages/${pkg.slug}`}>
+                        <Button variant="outline">View Details</Button>
+                      </Link>
+                    </div>
+                  </div>
+                </Card>
+              ))
+            )}
           </div>
 
           <div className="text-center mt-12">
