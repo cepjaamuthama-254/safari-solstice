@@ -44,11 +44,23 @@ const Packages = () => {
   // Use Supabase packages if available, otherwise fall back to static
   const useSupabase = supabasePackages.length > 0;
   
+  // Filter Supabase packages by category
+  const filteredSupabasePackages = selectedCategory === 'all' 
+    ? supabasePackages 
+    : supabasePackages.filter(pkg => pkg.category === selectedCategory);
+
   const filteredStaticPackages = selectedCategory === 'all' 
     ? staticPackages 
     : staticPackages.filter(pkg => pkg.category === selectedCategory);
 
   const formatPrice = (pkg: SupabaseTourPackage) => {
+    const hasResidentPrice = pkg.price_resident && pkg.price_resident > 0;
+    const hasNonResidentPrice = pkg.price_non_resident && pkg.price_non_resident > 0;
+    
+    if (hasResidentPrice || hasNonResidentPrice) {
+      return null; // Will show dual pricing
+    }
+    
     if (pkg.currency === 'USD') return `$${pkg.price.toLocaleString()}`;
     if (pkg.currency === 'KES') return `KES ${pkg.price.toLocaleString()}`;
     return `${pkg.currency} ${pkg.price.toLocaleString()}`;
@@ -88,25 +100,23 @@ const Packages = () => {
         </div>
       </section>
 
-      {/* Filters - only show for static packages */}
-      {!useSupabase && (
-        <section className="py-8 bg-sand-light sticky top-20 z-30 shadow-md">
-          <div className="container mx-auto px-4">
-            <div className="flex flex-wrap gap-3 justify-center">
-              {categories.map((cat) => (
-                <Button
-                  key={cat.value}
-                  onClick={() => setSelectedCategory(cat.value)}
-                  variant={selectedCategory === cat.value ? 'default' : 'outline'}
-                  className={selectedCategory === cat.value ? 'bg-primary hover:bg-primary-hover' : ''}
-                >
-                  {cat.label}
-                </Button>
-              ))}
-            </div>
+      {/* Category Filters */}
+      <section className="py-8 bg-sand-light sticky top-20 z-30 shadow-md">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-wrap gap-3 justify-center">
+            {categories.map((cat) => (
+              <Button
+                key={cat.value}
+                onClick={() => setSelectedCategory(cat.value)}
+                variant={selectedCategory === cat.value ? 'default' : 'outline'}
+                className={selectedCategory === cat.value ? 'bg-primary hover:bg-primary-hover' : ''}
+              >
+                {cat.label}
+              </Button>
+            ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* Package Grid */}
       <section className="py-20 bg-background">
@@ -118,7 +128,7 @@ const Packages = () => {
           ) : useSupabase ? (
             // Supabase packages
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {supabasePackages.map((pkg) => (
+              {filteredSupabasePackages.map((pkg) => (
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div 
                     className="h-64 bg-cover bg-center"
@@ -130,8 +140,13 @@ const Packages = () => {
                   >
                     <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
+                        {pkg.category && (
+                          <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2 mr-2">
+                            {pkg.category.toUpperCase()}
+                          </span>
+                        )}
                         {pkg.duration && (
-                          <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
+                          <span className="inline-block px-3 py-1 bg-primary/80 text-white text-xs font-semibold rounded-full mb-2">
                             {pkg.duration.toUpperCase()}
                           </span>
                         )}
@@ -143,8 +158,27 @@ const Packages = () => {
                     <p className="text-muted-foreground mb-4 line-clamp-3">{pkg.description}</p>
                     
                     <div className="flex items-center justify-between mt-4">
-                      <div className="text-lg font-bold text-primary">
-                        {formatPrice(pkg)}
+                      <div className="flex-1">
+                        {(pkg.price_resident > 0 || pkg.price_non_resident > 0) ? (
+                          <div className="space-y-1">
+                            {pkg.price_resident > 0 && (
+                              <div className="text-lg font-bold text-primary">
+                                <span className="text-xs font-normal text-muted-foreground">Residents: </span>
+                                KES {pkg.price_resident.toLocaleString()}
+                              </div>
+                            )}
+                            {pkg.price_non_resident > 0 && (
+                              <div className="text-lg font-bold text-accent">
+                                <span className="text-xs font-normal text-muted-foreground">Non-residents: </span>
+                                ${pkg.price_non_resident.toLocaleString()}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-lg font-bold text-primary">
+                            {formatPrice(pkg)}
+                          </div>
+                        )}
                       </div>
                       <Link to={`/contact?package=${encodeURIComponent(pkg.title)}`}>
                         <Button variant="outline">Inquire</Button>
@@ -234,9 +268,9 @@ const Packages = () => {
             </div>
           )}
 
-          {!loading && useSupabase && supabasePackages.length === 0 && (
+          {!loading && useSupabase && filteredSupabasePackages.length === 0 && (
             <div className="text-center py-12">
-              <p className="text-xl text-muted-foreground">No packages available at the moment.</p>
+              <p className="text-xl text-muted-foreground">No packages found in this category.</p>
             </div>
           )}
         </div>

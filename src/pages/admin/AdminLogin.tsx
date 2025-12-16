@@ -5,15 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import bushLogo from '@/assets/bush-logo.png';
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [pin, setPin] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { admin, loginWithPassword, login } = useAdminAuth();
+  const { admin, loginWithPassword } = useAdminAuth();
   const navigate = useNavigate();
 
   if (admin) {
@@ -22,24 +22,15 @@ export default function AdminLogin() {
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     
-    try {
-      await loginWithPassword(email, password);
-      navigate('/admin');
-    } catch (error) {
-      // Error handled in context
-    } finally {
-      setLoading(false);
+    if (!username.trim() || !password.trim()) {
+      return;
     }
-  };
-
-  const handlePinLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+    
     setLoading(true);
     
     try {
-      await login(pin);
+      await loginWithPassword(username.trim(), password);
       navigate('/admin');
     } catch (error) {
       // Error handled in context
@@ -49,7 +40,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-sand-light p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-4">
           <div className="flex justify-center">
@@ -63,73 +54,61 @@ export default function AdminLogin() {
           </div>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="password" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="password">Email & Password</TabsTrigger>
-              <TabsTrigger value="pin">PIN</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="password">
-              <form onSubmit={handlePasswordLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email / Username</Label>
-                  <Input
-                    id="email"
-                    type="text"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    placeholder="Enter your email"
-                    autoComplete="email"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                  />
-                </div>
-                <Button 
-                  type="submit" 
-                  className="w-full" 
+          <form onSubmit={handlePasswordLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="username">Username or Email</Label>
+              <Input
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                placeholder="Enter your username"
+                autoComplete="username"
+                disabled={loading}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
                   disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
-                  {loading ? 'Logging in...' : 'Login'}
-                </Button>
-              </form>
-            </TabsContent>
-            
-            <TabsContent value="pin">
-              <form onSubmit={handlePinLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="pin">Admin PIN</Label>
-                  <Input
-                    id="pin"
-                    type="password"
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    required
-                    maxLength={12}
-                    placeholder="Enter PIN"
-                    autoComplete="off"
-                  />
-                </div>
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  disabled={loading}
-                >
-                  {loading ? 'Logging in...' : 'Login with PIN'}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            <Button 
+              type="submit" 
+              className="w-full" 
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Logging in...
+                </>
+              ) : (
+                'Login'
+              )}
+            </Button>
+          </form>
+          
+          <p className="text-xs text-muted-foreground text-center mt-4">
+            Contact your administrator if you need access
+          </p>
         </CardContent>
       </Card>
     </div>
