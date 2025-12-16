@@ -3,15 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
 import { useToast } from '@/hooks/use-toast';
 
-// PIN for admin access (fallback)
-const ADMIN_PIN = '84969921';
-
-// Admin credentials (for initial setup)
-const ADMIN_ACCOUNTS = {
-  'nyamai': { password: 'BushWine2@!3', role: 'super_admin', permissions: { packages: true, bookings: true, gallery: true, settings: true, users: true, contacts: true } },
-  'editor': { password: 'WineBush!@20', role: 'editor', permissions: { packages: true, bookings: true, gallery: true, settings: true, users: false, contacts: true } },
-};
-
 interface AdminPermissions {
   packages?: boolean;
   bookings?: boolean;
@@ -34,7 +25,6 @@ interface AdminAuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  login: (pin: string) => Promise<void>;
   loginWithPassword: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   hasPermission: (permission: keyof AdminPermissions) => boolean;
@@ -62,18 +52,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
             checkAdminStatus(session.user);
           }, 0);
         } else {
-          // Check localStorage for local auth
-          const storedAdmin = localStorage.getItem('admin_auth');
-          if (storedAdmin) {
-            try {
-              const parsedAdmin = JSON.parse(storedAdmin);
-              setAdmin(parsedAdmin);
-            } catch {
-              localStorage.removeItem('admin_auth');
-            }
-          } else {
-            setAdmin(null);
-          }
+          setAdmin(null);
           setLoading(false);
         }
       }
@@ -87,16 +66,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         checkAdminStatus(session.user);
       } else {
-        // Check localStorage for local auth
-        const storedAdmin = localStorage.getItem('admin_auth');
-        if (storedAdmin) {
-          try {
-            const parsedAdmin = JSON.parse(storedAdmin);
-            setAdmin(parsedAdmin);
-          } catch {
-            localStorage.removeItem('admin_auth');
-          }
-        }
         setLoading(false);
       }
     });
@@ -106,14 +75,28 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   async function checkAdminStatus(user: User) {
     try {
-      // Check if user has admin role
-      const { data: isAdmin } = await supabase.rpc('is_admin');
+      // Check if user has admin role using database function
+      const { data: isAdmin, error } = await supabase.rpc('is_admin');
+      
+      if (error) {
+        console.error('Error checking admin status:', error);
+        setAdmin(null);
+        setLoading(false);
+        return;
+      }
       
       if (isAdmin) {
+        // Get user profile for additional info
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
         setAdmin({
           id: user.id,
           username: user.email || 'admin',
-          full_name: user.user_metadata?.full_name,
+          full_name: profile?.full_name || user.user_metadata?.full_name,
           role: 'admin',
           permissions: {
             packages: true,
@@ -135,87 +118,32 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function login(pin: string) {
-    // PIN-based authentication (for admin access without Supabase Auth)
-    if (pin === ADMIN_PIN) {
-      const adminData: Admin = {
-        id: 'pin-admin',
-        username: 'admin',
-        full_name: 'Administrator',
-        role: 'super_admin',
-        permissions: {
-          packages: true,
-          bookings: true,
-          gallery: true,
-          settings: true,
-          users: true,
-          contacts: true,
-        },
-      };
-      
-      setAdmin(adminData);
-      localStorage.setItem('admin_auth', JSON.stringify(adminData));
-      
-      toast({
-        title: 'Welcome back!',
-        description: 'Successfully logged in.',
-      });
-    } else {
-      toast({
-        title: 'Login failed',
-        description: 'Invalid PIN',
-        variant: 'destructive',
-      });
-      throw new Error('Invalid PIN');
-    }
-  }
-
   async function loginWithPassword(username: string, password: string) {
-    // Check local admin accounts first
-    const adminAccount = ADMIN_ACCOUNTS[username as keyof typeof ADMIN_ACCOUNTS];
-    
-    if (adminAccount && adminAccount.password === password) {
-      const adminData: Admin = {
-        id: `local-${username}`,
-        username: username,
-        full_name: username === 'nyamai' ? 'Super Admin' : 'Editor',
-        role: adminAccount.role,
-        permissions: adminAccount.permissions,
-      };
-      
-      setAdmin(adminData);
-      localStorage.setItem('admin_auth', JSON.stringify(adminData));
-      
-      toast({
-        title: 'Welcome back!',
-        description: `Successfully logged in as ${username}.`,
-      });
-      return;
-    }
-
-    // Try Supabase Auth as fallback
     try {
+      // Construct email from username if not an email
       const email = username.includes('@') ? username : `${username}@bushwineadventures.co.ke`;
-      const { error } = await supabase.auth.signInWithPassword({
+      
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
       
-      if (error) throw error;
+      if (error) {
+        toast({
+          title: 'Login failed',
+          description: error.message || 'Invalid username or password',
+          variant: 'destructive',
+        });
+        throw error;
+      }
       
+      // The onAuthStateChange will handle setting the admin state
       toast({
         title: 'Welcome back!',
         description: 'Successfully logged in.',
       });
     } catch (error: any) {
-      // Check if it's an invalid credentials error for local accounts
-      if (ADMIN_ACCOUNTS[username as keyof typeof ADMIN_ACCOUNTS]) {
-        toast({
-          title: 'Login failed',
-          description: 'Invalid password',
-          variant: 'destructive',
-        });
-      } else {
+      if (error.message !== 'Invalid username or password') {
         toast({
           title: 'Login failed',
           description: 'Invalid username or password',
@@ -232,7 +160,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setAdmin(null);
       setUser(null);
       setSession(null);
-      localStorage.removeItem('admin_auth');
       
       toast({
         title: 'Logged out',
@@ -243,7 +170,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setAdmin(null);
       setUser(null);
       setSession(null);
-      localStorage.removeItem('admin_auth');
       
       toast({
         title: 'Logged out',
@@ -254,7 +180,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   function hasPermission(permission: keyof AdminPermissions): boolean {
     if (!admin) return false;
-    if (admin.role === 'super_admin') return true;
+    if (admin.role === 'admin' || admin.role === 'super_admin') return true;
     return admin.permissions[permission] === true;
   }
 
@@ -264,7 +190,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       user, 
       session, 
       loading, 
-      login, 
       loginWithPassword, 
       logout, 
       hasPermission 

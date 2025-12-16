@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
@@ -19,7 +19,10 @@ const packageSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
   description: z.string().optional(),
   price: z.number().min(0, 'Price must be positive'),
+  price_resident: z.number().min(0, 'Price must be positive'),
+  price_non_resident: z.number().min(0, 'Price must be positive'),
   currency: z.string().min(1, 'Currency is required'),
+  category: z.string().min(1, 'Category is required'),
   duration: z.string().optional(),
   image_url: z.string().optional(),
   is_active: z.boolean().default(true),
@@ -42,7 +45,10 @@ export default function AdminPackageEditor() {
       title: '',
       description: '',
       price: 0,
+      price_resident: 0,
+      price_non_resident: 0,
       currency: 'USD',
+      category: 'safari',
       duration: '',
       image_url: '',
       is_active: true,
@@ -64,7 +70,10 @@ export default function AdminPackageEditor() {
           title: pkg.title,
           description: pkg.description || '',
           price: pkg.price,
+          price_resident: pkg.price_resident || 0,
+          price_non_resident: pkg.price_non_resident || 0,
           currency: pkg.currency,
+          category: pkg.category || 'safari',
           duration: pkg.duration || '',
           image_url: pkg.image_url || '',
           is_active: pkg.is_active,
@@ -123,13 +132,13 @@ export default function AdminPackageEditor() {
       
       toast({
         title: 'Image uploaded',
-        description: 'Image has been successfully uploaded to Supabase Storage.',
+        description: 'Image has been successfully uploaded.',
       });
     } catch (error: any) {
       console.error('Upload error:', error);
       toast({
         title: 'Upload failed',
-        description: error.message || 'Failed to upload image. Please try again.',
+        description: error.message || 'Failed to upload image. Make sure you are logged in as an admin.',
         variant: 'destructive',
       });
     } finally {
@@ -153,7 +162,10 @@ export default function AdminPackageEditor() {
           title: data.title,
           description: data.description || null,
           price: data.price,
+          price_resident: data.price_resident,
+          price_non_resident: data.price_non_resident,
           currency: data.currency,
+          category: data.category,
           duration: data.duration || null,
           image_url: data.image_url || null,
           is_active: data.is_active,
@@ -224,6 +236,30 @@ export default function AdminPackageEditor() {
 
                   <FormField
                     control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category *</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="safari">Safari</SelectItem>
+                            <SelectItem value="beach">Beach</SelectItem>
+                            <SelectItem value="inbound">Inbound Tours</SelectItem>
+                            <SelectItem value="outbound">Outbound Tours</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
                     name="description"
                     render={({ field }) => (
                       <FormItem>
@@ -251,10 +287,56 @@ export default function AdminPackageEditor() {
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
+                      name="price_resident"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Resident Price (KES)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              min="0"
+                              step="1"
+                              placeholder="e.g., 45000"
+                              {...field}
+                              onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                            />
+                          </FormControl>
+                          <FormDescription>Price for Kenyan residents</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="price_non_resident"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Non-Resident Price (USD)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              min="0"
+                              step="1"
+                              placeholder="e.g., 450"
+                              {...field}
+                              onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                            />
+                          </FormControl>
+                          <FormDescription>Price for non-residents</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
                       name="price"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Price *</FormLabel>
+                          <FormLabel>General Price (Legacy)</FormLabel>
                           <FormControl>
                             <Input 
                               type="number" 
@@ -264,6 +346,7 @@ export default function AdminPackageEditor() {
                               onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                             />
                           </FormControl>
+                          <FormDescription>Used if dual pricing not set</FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -274,7 +357,7 @@ export default function AdminPackageEditor() {
                       name="currency"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Currency *</FormLabel>
+                          <FormLabel>Currency (Legacy)</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -445,22 +528,39 @@ export default function AdminPackageEditor() {
               )}
               
               <div>
+                <div className="flex gap-2 mb-2">
+                  <Badge variant="outline">{watchedValues.category?.toUpperCase() || 'SAFARI'}</Badge>
+                  {watchedValues.duration && (
+                    <Badge variant="secondary">{watchedValues.duration}</Badge>
+                  )}
+                </div>
                 <h3 className="font-bold text-lg">{watchedValues.title || 'Package Title'}</h3>
                 <p className="text-sm text-muted-foreground line-clamp-3 mt-1">
                   {watchedValues.description || 'No description'}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-lg font-bold text-primary">
-                  {watchedValues.currency === 'USD' && '$'}
-                  {watchedValues.currency === 'KES' && 'KES '}
-                  {watchedValues.currency === 'EUR' && '€'}
-                  {watchedValues.currency === 'GBP' && '£'}
-                  {watchedValues.price?.toLocaleString() || '0'}
-                </span>
-                {watchedValues.duration && (
-                  <span className="text-sm text-muted-foreground">{watchedValues.duration}</span>
+              <div className="space-y-1">
+                {watchedValues.price_resident > 0 && (
+                  <div className="text-lg font-bold text-primary">
+                    <span className="text-xs font-normal text-muted-foreground">Residents: </span>
+                    KES {watchedValues.price_resident?.toLocaleString() || '0'}
+                  </div>
+                )}
+                {watchedValues.price_non_resident > 0 && (
+                  <div className="text-lg font-bold text-accent">
+                    <span className="text-xs font-normal text-muted-foreground">Non-residents: </span>
+                    ${watchedValues.price_non_resident?.toLocaleString() || '0'}
+                  </div>
+                )}
+                {(!watchedValues.price_resident && !watchedValues.price_non_resident && watchedValues.price > 0) && (
+                  <div className="text-lg font-bold text-primary">
+                    {watchedValues.currency === 'USD' && '$'}
+                    {watchedValues.currency === 'KES' && 'KES '}
+                    {watchedValues.currency === 'EUR' && '€'}
+                    {watchedValues.currency === 'GBP' && '£'}
+                    {watchedValues.price?.toLocaleString() || '0'}
+                  </div>
                 )}
               </div>
 

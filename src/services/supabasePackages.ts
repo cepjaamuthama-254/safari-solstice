@@ -5,9 +5,12 @@ export interface SupabaseTourPackage {
   title: string;
   description: string | null;
   price: number;
+  price_resident: number;
+  price_non_resident: number;
   currency: string;
   duration: string | null;
   image_url: string | null;
+  category: string;
   is_active: boolean;
   created_at: string;
   updated_at: string;
