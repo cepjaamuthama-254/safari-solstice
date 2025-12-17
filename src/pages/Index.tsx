@@ -145,8 +145,8 @@ const Index = () => {
                       <div className="text-2xl font-bold text-primary">
                         {pkg.currency === 'USD' ? `$${pkg.price}` : `KES ${pkg.price.toLocaleString()}`}
                       </div>
-                      <Link to={`/contact?package=${encodeURIComponent(pkg.title)}`}>
-                        <Button variant="outline">Inquire</Button>
+                      <Link to={`/package/${pkg.id}`}>
+                        <Button variant="outline">View Details</Button>
                       </Link>
                     </div>
                   </div>
