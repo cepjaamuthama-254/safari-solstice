@@ -88,6 +88,7 @@ export type Database = {
       }
       tour_packages: {
         Row: {
+          category: string | null
           created_at: string
           currency: string
           description: string | null
@@ -96,10 +97,13 @@ export type Database = {
           image_url: string | null
           is_active: boolean
           price: number
+          price_non_resident: number | null
+          price_resident: number | null
           title: string
           updated_at: string
         }
         Insert: {
+          category?: string | null
           created_at?: string
           currency?: string
           description?: string | null
@@ -108,10 +112,13 @@ export type Database = {
           image_url?: string | null
           is_active?: boolean
           price?: number
+          price_non_resident?: number | null
+          price_resident?: number | null
           title: string
           updated_at?: string
         }
         Update: {
+          category?: string | null
           created_at?: string
           currency?: string
           description?: string | null
@@ -120,6 +127,8 @@ export type Database = {
           image_url?: string | null
           is_active?: boolean
           price?: number
+          price_non_resident?: number | null
+          price_resident?: number | null
           title?: string
           updated_at?: string
         }
