@@ -420,7 +420,7 @@ export default function AdminPackageEditor() {
                       </Button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
+                    <label className="flex flex-col items-center justify-center w-full h-56 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
                       <div className="flex flex-col items-center justify-center py-6">
                         {uploading ? (
                           <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -429,6 +429,11 @@ export default function AdminPackageEditor() {
                             <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                             <p className="text-sm text-muted-foreground">Click to upload image</p>
                             <p className="text-xs text-muted-foreground mt-1">Max 5MB • JPEG, PNG, GIF, WebP</p>
+                            <div className="mt-3 p-2 bg-muted/30 rounded text-xs text-muted-foreground text-center">
+                              <p className="font-medium">Recommended specs:</p>
+                              <p>1200 × 800px (3:2 ratio) • Landscape orientation</p>
+                              <p>High quality, well-lit safari/tour photos work best</p>
+                            </div>
                           </>
                         )}
                       </div>
