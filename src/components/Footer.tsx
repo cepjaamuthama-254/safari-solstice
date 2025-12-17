@@ -1,13 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Facebook, Instagram, Youtube } from 'lucide-react';
 import { SiTiktok, SiThreads, SiX } from 'react-icons/si';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
-  const location = useLocation();
-  
-  // Show Mikelabs credit only on 404 and Contact pages
-  const showMikelabsCredit = location.pathname === '/contact' || location.pathname === '/404';
 
   return (
     <footer className="bg-muted dark:bg-forest-deep text-foreground dark:text-white">
@@ -113,19 +109,6 @@ const Footer = () => {
 
         <div className="border-t border-border dark:border-gray-700 mt-8 pt-6 text-center text-sm text-muted-foreground dark:text-gray-400">
           <p>© {currentYear} Bush & Wine Adventures. All rights reserved.</p>
-          {showMikelabsCredit && (
-            <p className="mt-2">
-              Made by{' '}
-              <a 
-                href="https://mikelabs.co.ke" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-accent hover:underline font-medium"
-              >
-                Mikelabs
-              </a>
-            </p>
-          )}
         </div>
       </div>
     </footer>

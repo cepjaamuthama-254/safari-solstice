@@ -16,6 +16,7 @@ import About from "./pages/About";
 import Services from "./pages/Services";
 import Packages from "./pages/Packages";
 import PackageDetail from "./pages/PackageDetail";
+import SupabasePackageDetail from "./pages/SupabasePackageDetail";
 import Gallery from "./pages/Gallery";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
@@ -79,6 +80,7 @@ const App = () => (
                       <Route path="/services" element={<Services />} />
                       <Route path="/packages" element={<Packages />} />
                       <Route path="/packages/:slug" element={<PackageDetail />} />
+                      <Route path="/package/:id" element={<SupabasePackageDetail />} />
                       <Route path="/gallery" element={<Gallery />} />
                       <Route path="/contact" element={<Contact />} />
                       <Route path="/tools/remove-bg" element={<ImageBackgroundRemover />} />
