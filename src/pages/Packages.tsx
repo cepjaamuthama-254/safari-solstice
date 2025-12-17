@@ -180,8 +180,8 @@ const Packages = () => {
                           </div>
                         )}
                       </div>
-                      <Link to={`/contact?package=${encodeURIComponent(pkg.title)}`}>
-                        <Button variant="outline">Inquire</Button>
+                      <Link to={`/package/${pkg.id}`}>
+                        <Button variant="outline">View Details</Button>
                       </Link>
                     </div>
                   </div>
