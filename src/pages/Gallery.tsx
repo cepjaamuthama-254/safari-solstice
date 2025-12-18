@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+
+// Fallback images in case Supabase has none
 import masaiMara from '@/assets/masai-mara.jpg';
 import heroSafari from '@/assets/hero-safari.jpg';
 import heroBeach from '@/assets/hero-beach.jpg';
@@ -15,72 +18,67 @@ import teamBuilding from '@/assets/gallery/team-building.jpg';
 import climbing from '@/assets/gallery/climbing.jpg';
 import bus from '@/assets/gallery/bus.jpg';
 
+interface GalleryImage {
+  id: string;
+  url: string;
+  alt: string;
+  category: string;
+}
+
+const fallbackImages: GalleryImage[] = [
+  { id: '1', url: masaiMara, alt: 'Masai Mara savannah with wildlife', category: 'Safari' },
+  { id: '2', url: heroBeach, alt: 'Luxury beach resort in Kenya', category: 'Beach' },
+  { id: '3', url: heroSafari, alt: 'African safari sunset with elephants', category: 'Safari' },
+  { id: '4', url: team2, alt: 'Bush & Wine Adventures team guide', category: 'Team' },
+  { id: '5', url: vehicle, alt: 'Bush & Wine Adventures branded vehicle', category: 'Transport' },
+  { id: '6', url: zipline, alt: 'Adventure zipline activity', category: 'Activities' },
+  { id: '7', url: team3, alt: 'Team enjoying wine tasting', category: 'Team' },
+  { id: '8', url: teamBuilding, alt: 'Team building activities', category: 'Activities' },
+  { id: '9', url: team4, alt: 'Happy team members', category: 'Team' },
+  { id: '10', url: climbing, alt: 'Rock climbing adventure', category: 'Activities' },
+  { id: '11', url: bus, alt: 'Tour bus with Bush & Wine branding', category: 'Transport' },
+  { id: '12', url: team1, alt: 'Professional guides and team', category: 'Team' },
+];
+
 const Gallery = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [images, setImages] = useState<GalleryImage[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const images = [
-    {
-      url: masaiMara,
-      alt: 'Masai Mara savannah with wildlife',
-      category: 'Safari',
-    },
-    {
-      url: heroBeach,
-      alt: 'Luxury beach resort in Kenya',
-      category: 'Beach',
-    },
-    {
-      url: heroSafari,
-      alt: 'African safari sunset with elephants',
-      category: 'Safari',
-    },
-    {
-      url: team2,
-      alt: 'Bush & Wine Adventures team guide',
-      category: 'Team',
-    },
-    {
-      url: vehicle,
-      alt: 'Bush & Wine Adventures branded vehicle',
-      category: 'Transport',
-    },
-    {
-      url: zipline,
-      alt: 'Adventure zipline activity',
-      category: 'Activities',
-    },
-    {
-      url: team3,
-      alt: 'Team enjoying wine tasting',
-      category: 'Team',
-    },
-    {
-      url: teamBuilding,
-      alt: 'Team building activities',
-      category: 'Activities',
-    },
-    {
-      url: team4,
-      alt: 'Happy team members',
-      category: 'Team',
-    },
-    {
-      url: climbing,
-      alt: 'Rock climbing adventure',
-      category: 'Activities',
-    },
-    {
-      url: bus,
-      alt: 'Tour bus with Bush & Wine branding',
-      category: 'Transport',
-    },
-    {
-      url: team1,
-      alt: 'Professional guides and team',
-      category: 'Team',
-    },
-  ];
+  useEffect(() => {
+    loadImages();
+  }, []);
+
+  async function loadImages() {
+    try {
+      const { data, error } = await supabase
+        .from('website_images')
+        .select('id, url, alt_text, name')
+        .eq('category', 'gallery')
+        .eq('is_active', true)
+        .order('display_order', { ascending: true });
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        setImages(data.map(img => ({
+          id: img.id,
+          url: img.url,
+          alt: img.alt_text || img.name,
+          category: 'Gallery',
+        })));
+      } else {
+        // Use fallback images if none in Supabase
+        setImages(fallbackImages);
+      }
+    } catch (error) {
+      console.error('Error loading gallery:', error);
+      setImages(fallbackImages);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const openLightbox = (imageUrl: string, index: number) => {
     setSelectedImage(imageUrl);
@@ -106,7 +104,7 @@ const Gallery = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedImage, currentIndex]);
+  }, [selectedImage, currentIndex, images]);
 
   return (
     <>
@@ -134,29 +132,36 @@ const Gallery = () => {
       {/* Gallery Grid */}
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {images.map((image, idx) => (
-              <div
-                key={idx}
-                className="group relative aspect-square overflow-hidden rounded-2xl cursor-pointer card-hover"
-                onClick={() => openLightbox(image.url, idx)}
-              >
-                <img
-                  src={image.url}
-                  alt={image.alt}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute bottom-4 left-4 text-white">
-                    <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full">
-                      {image.category}
-                    </span>
+          {loading ? (
+            <div className="flex items-center justify-center py-20">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <span className="ml-2 text-muted-foreground">Loading gallery...</span>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {images.map((image, idx) => (
+                <div
+                  key={image.id}
+                  className="group relative aspect-square overflow-hidden rounded-2xl cursor-pointer card-hover"
+                  onClick={() => openLightbox(image.url, idx)}
+                >
+                  <img
+                    src={image.url}
+                    alt={image.alt}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="absolute bottom-4 left-4 text-white">
+                      <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full">
+                        {image.category}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -192,7 +197,7 @@ const Gallery = () => {
           <div className="relative max-w-full max-h-[90vh]">
             <img
               src={selectedImage}
-              alt={images[currentIndex].alt}
+              alt={images[currentIndex]?.alt || 'Gallery image'}
               className="max-w-full max-h-[90vh] object-contain animate-scale-in"
               onClick={(e) => e.stopPropagation()}
             />

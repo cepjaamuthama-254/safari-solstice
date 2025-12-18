@@ -64,7 +64,7 @@ const App = () => (
                 <Route path="gallery" element={<AdminGallery />} />
                 <Route path="contacts" element={<AdminContacts />} />
                 <Route path="settings" element={<AdminSettings />} />
-                <Route path="audit-logs" element={<div className="text-center py-12">Audit Logs (Coming Soon)</div>} />
+                <Route path="account" element={<div className="text-center py-12">My Account (Coming Soon)</div>} />
                 <Route path="account" element={<div className="text-center py-12">My Account (Coming Soon)</div>} />
               </Route>
 
