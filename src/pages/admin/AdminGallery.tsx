@@ -19,6 +19,8 @@ import {
   Pencil,
   Video,
   Play,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -92,6 +94,7 @@ export default function AdminGallery() {
   const [uploading, setUploading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [previewImageIndex, setPreviewImageIndex] = useState<number>(0);
   const [heroVideoUrl, setHeroVideoUrl] = useState<string>('/videos/hero-video.mp4');
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [previewVideo, setPreviewVideo] = useState<string | null>(null);
@@ -610,7 +613,10 @@ export default function AdminGallery() {
             category="gallery"
             onToggleActive={toggleImageActive}
             onDelete={deleteImage}
-            onPreview={setPreviewImage}
+            onPreview={(url, index) => {
+              setPreviewImage(url);
+              setPreviewImageIndex(index);
+            }}
             onReplace={replaceImage}
           />
         </TabsContent>
@@ -668,7 +674,10 @@ export default function AdminGallery() {
             category="hero"
             onToggleActive={toggleImageActive}
             onDelete={deleteImage}
-            onPreview={setPreviewImage}
+            onPreview={(url, index) => {
+              setPreviewImage(url);
+              setPreviewImageIndex(index);
+            }}
             onReplace={replaceImage}
           />
 
@@ -745,23 +754,66 @@ export default function AdminGallery() {
         </TabsContent>
       </Tabs>
 
-      {/* Image Preview Modal */}
+      {/* Image Preview Modal with Navigation */}
       {previewImage && (
         <div 
           className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
           onClick={() => setPreviewImage(null)}
         >
+          {/* Close button */}
           <button
             onClick={() => setPreviewImage(null)}
-            className="absolute top-4 right-4 text-white hover:text-accent"
+            className="absolute top-4 right-4 text-white hover:text-accent z-10"
           >
             <X className="h-8 w-8" />
           </button>
+          
+          {/* Previous button */}
+          {images.length > 1 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                const newIndex = previewImageIndex === 0 ? images.length - 1 : previewImageIndex - 1;
+                setPreviewImageIndex(newIndex);
+                const img = images[newIndex];
+                setPreviewImage(img.url.startsWith('/src/assets') ? (imageMap[img.url] || img.url) : img.url);
+              }}
+              className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-colors z-10"
+            >
+              <ChevronLeft className="h-8 w-8" />
+            </button>
+          )}
+          
+          {/* Image */}
           <img
             src={previewImage}
             alt="Preview"
             className="max-w-full max-h-[90vh] object-contain"
+            onClick={(e) => e.stopPropagation()}
           />
+          
+          {/* Next button */}
+          {images.length > 1 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                const newIndex = previewImageIndex === images.length - 1 ? 0 : previewImageIndex + 1;
+                setPreviewImageIndex(newIndex);
+                const img = images[newIndex];
+                setPreviewImage(img.url.startsWith('/src/assets') ? (imageMap[img.url] || img.url) : img.url);
+              }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-colors z-10"
+            >
+              <ChevronRight className="h-8 w-8" />
+            </button>
+          )}
+          
+          {/* Image counter */}
+          {images.length > 1 && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 text-white px-4 py-2 rounded-full text-sm">
+              {previewImageIndex + 1} / {images.length}
+            </div>
+          )}
         </div>
       )}
 
@@ -921,7 +973,7 @@ interface ImagesGridProps {
   category: 'gallery' | 'hero';
   onToggleActive: (image: WebsiteImage) => Promise<void>;
   onDelete: (image: WebsiteImage) => Promise<void>;
-  onPreview: (url: string) => void;
+  onPreview: (url: string, index: number) => void;
   onReplace: (image: WebsiteImage, file: File) => Promise<void>;
 }
 
@@ -989,7 +1041,7 @@ function ImagesGrid({ loading, images, category, onToggleActive, onDelete, onPre
       </CardHeader>
       <CardContent>
         <div className={`grid gap-4 ${isHero ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'}`}>
-          {images.map((image) => (
+          {images.map((image, index) => (
             <div
               key={image.id}
               className={`relative group rounded-lg overflow-hidden border ${
@@ -1001,7 +1053,7 @@ function ImagesGrid({ loading, images, category, onToggleActive, onDelete, onPre
                   src={image.url}
                   alt={image.alt_text || image.name}
                   className="w-full h-full object-cover cursor-pointer"
-                  onClick={() => onPreview(image.url)}
+                  onClick={() => onPreview(image.url, index)}
                 />
               </div>
               
@@ -1021,7 +1073,7 @@ function ImagesGrid({ loading, images, category, onToggleActive, onDelete, onPre
                     variant="secondary"
                     size="icon"
                     className="h-8 w-8"
-                    onClick={() => onPreview(image.url)}
+                    onClick={() => onPreview(image.url, index)}
                     title="Preview"
                   >
                     <Eye className="h-4 w-4" />
