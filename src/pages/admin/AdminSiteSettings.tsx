@@ -18,10 +18,50 @@ import {
   FileText,
   Map,
   Star,
-  Shield
+  Shield,
+  Facebook,
+  Instagram,
+  Youtube,
+  MapPin,
+  Mail,
+  Link,
+  Type,
+  MessageSquare,
 } from 'lucide-react';
+import { SiTiktok, SiThreads, SiX } from 'react-icons/si';
 import { useAdminSiteSettings, SiteSetting } from '@/hooks/useSiteSettings';
 import { useToast } from '@/hooks/use-toast';
+
+// Icon mapping for individual settings based on setting_key
+const settingIconMap: Record<string, React.ReactNode> = {
+  // Social URLs
+  facebook_url: <Facebook className="h-4 w-4 text-[#1877F2]" />,
+  instagram_url: <Instagram className="h-4 w-4 text-[#E4405F]" />,
+  youtube_url: <Youtube className="h-4 w-4 text-[#FF0000]" />,
+  twitter_url: <SiX className="h-4 w-4" />,
+  tiktok_url: <SiTiktok className="h-4 w-4" />,
+  threads_url: <SiThreads className="h-4 w-4" />,
+  // Contact
+  address_line1: <MapPin className="h-4 w-4 text-muted-foreground" />,
+  address_line2: <MapPin className="h-4 w-4 text-muted-foreground" />,
+  phone_1: <Phone className="h-4 w-4 text-muted-foreground" />,
+  phone_2: <Phone className="h-4 w-4 text-muted-foreground" />,
+  phone: <Phone className="h-4 w-4 text-muted-foreground" />,
+  email: <Mail className="h-4 w-4 text-muted-foreground" />,
+  email_safaris: <Mail className="h-4 w-4 text-muted-foreground" />,
+  email_info: <Mail className="h-4 w-4 text-muted-foreground" />,
+  email_careers: <Mail className="h-4 w-4 text-muted-foreground" />,
+  whatsapp: <MessageSquare className="h-4 w-4 text-green-500" />,
+  // Links
+  package_1_url: <Link className="h-4 w-4 text-muted-foreground" />,
+  package_2_url: <Link className="h-4 w-4 text-muted-foreground" />,
+  package_3_url: <Link className="h-4 w-4 text-muted-foreground" />,
+  package_4_url: <Link className="h-4 w-4 text-muted-foreground" />,
+  package_1_name: <Type className="h-4 w-4 text-muted-foreground" />,
+  package_2_name: <Type className="h-4 w-4 text-muted-foreground" />,
+  package_3_name: <Type className="h-4 w-4 text-muted-foreground" />,
+  package_4_name: <Type className="h-4 w-4 text-muted-foreground" />,
+};
 
 // Section labels and icons for better UX
 const sectionConfig: Record<string, { label: string; icon: React.ComponentType<any>; description: string }> = {
@@ -46,9 +86,29 @@ const sectionConfig: Record<string, { label: string; icon: React.ComponentType<a
     description: 'Brief about section shown on the homepage'
   },
   footer: { 
-    label: 'Footer', 
+    label: 'Footer (General)', 
     icon: FileText,
-    description: 'Website footer with contact info and links'
+    description: 'General footer settings'
+  },
+  footer_socials: { 
+    label: 'Footer - Social Media Links', 
+    icon: Facebook,
+    description: 'Social media profile URLs displayed in the footer'
+  },
+  footer_contact: { 
+    label: 'Footer - Contact Details', 
+    icon: Phone,
+    description: 'Address, phone numbers, and email addresses'
+  },
+  footer_text: { 
+    label: 'Footer - Text Content', 
+    icon: Type,
+    description: 'Company tagline and copyright text'
+  },
+  footer_links: { 
+    label: 'Footer - Popular Packages', 
+    icon: Link,
+    description: 'Package names and links shown in footer'
   },
   about_page: { 
     label: 'About Page', 
@@ -221,15 +281,18 @@ interface SettingFieldProps {
 }
 
 function SettingField({ setting, value, onChange, onSave, hasChanges, isSaving }: SettingFieldProps) {
+  const icon = settingIconMap[setting.setting_key];
+  
   return (
     <div className="space-y-2">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
-          <Label htmlFor={setting.id} className="text-base font-medium">
+          <Label htmlFor={setting.id} className="text-base font-medium flex items-center gap-2">
+            {icon && <span className="flex-shrink-0">{icon}</span>}
             {setting.label}
           </Label>
           {setting.description && (
-            <p className="text-sm text-muted-foreground">{setting.description}</p>
+            <p className="text-sm text-muted-foreground ml-6">{setting.description}</p>
           )}
         </div>
         <Button
@@ -262,12 +325,19 @@ function SettingField({ setting, value, onChange, onSave, hasChanges, isSaving }
           className={`min-h-[100px] ${hasChanges ? 'border-primary' : ''}`}
         />
       ) : (
-        <Input
-          id={setting.id}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={hasChanges ? 'border-primary' : ''}
-        />
+        <div className="relative">
+          {icon && (
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
+              {icon}
+            </div>
+          )}
+          <Input
+            id={setting.id}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className={`${icon ? 'pl-10' : ''} ${hasChanges ? 'border-primary' : ''}`}
+          />
+        </div>
       )}
     </div>
   );
