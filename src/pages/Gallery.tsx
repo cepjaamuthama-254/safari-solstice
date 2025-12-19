@@ -3,6 +3,7 @@ import { X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 
 // Fallback images in case Supabase has none
 import masaiMara from '@/assets/masai-mara.jpg';
@@ -45,6 +46,10 @@ const Gallery = () => {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
+  const { getSetting } = useSiteSettings();
+  
+  const galleryTitle = getSetting('gallery_page', 'title', 'Gallery');
+  const gallerySubtitle = getSetting('gallery_page', 'subtitle', 'Moments from Our Adventures');
 
   useEffect(() => {
     loadImages();
@@ -124,8 +129,8 @@ const Gallery = () => {
           <div className="absolute inset-0 bg-primary/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4">Gallery</h1>
-          <p className="text-xl">Moments from Our Adventures</p>
+          <h1 className="text-5xl md:text-6xl font-bold mb-4">{galleryTitle}</h1>
+          <p className="text-xl">{gallerySubtitle}</p>
         </div>
       </section>
 

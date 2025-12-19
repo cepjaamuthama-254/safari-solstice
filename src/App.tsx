@@ -26,7 +26,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminPackages from "./pages/admin/AdminPackages";
 import AdminPackageEditor from "./pages/admin/AdminPackageEditor";
 import AdminBookings from "./pages/admin/AdminBookings";
-import AdminSettings from "./pages/admin/AdminSettings";
+import AdminSiteSettings from "./pages/admin/AdminSiteSettings";
 import AdminGallery from "./pages/admin/AdminGallery";
 import AdminContacts from "./pages/admin/AdminContacts";
 import ImageBackgroundRemover from "./components/ImageBackgroundRemover";
@@ -63,7 +63,7 @@ const App = () => (
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="gallery" element={<AdminGallery />} />
                 <Route path="contacts" element={<AdminContacts />} />
-                <Route path="settings" element={<AdminSettings />} />
+                <Route path="settings" element={<AdminSiteSettings />} />
                 <Route path="account" element={<div className="text-center py-12">My Account (Coming Soon)</div>} />
                 <Route path="account" element={<div className="text-center py-12">My Account (Coming Soon)</div>} />
               </Route>

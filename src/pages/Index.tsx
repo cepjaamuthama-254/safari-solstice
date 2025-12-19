@@ -7,12 +7,14 @@ import SEO from '@/components/SEO';
 import { packages as staticPackages } from '@/data/packages';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import { supabase } from '@/integrations/supabase/client';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 import heroSafari from '@/assets/hero-safari.jpg';
 
 const Index = () => {
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [heroVideoUrl, setHeroVideoUrl] = useState<string>('/videos/hero-video.mp4');
+  const { getSetting } = useSiteSettings();
 
   useEffect(() => {
     async function loadData() {
@@ -46,6 +48,25 @@ const Index = () => {
   const featuredStaticPackages = staticPackages.filter((pkg) => pkg.featured).slice(0, 6);
   const featuredPackages = useSupabase ? supabasePackages.slice(0, 6) : featuredStaticPackages;
 
+  // Get dynamic content with fallbacks
+  const heroTitleLine1 = getSetting('hero', 'title_line1', 'Discover the Wild Beauty of');
+  const heroTitleLine2 = getSetting('hero', 'title_line2', 'East Africa');
+  const heroSubtitle = getSetting('hero', 'subtitle', 'Unforgettable safari adventures, pristine beaches, and cultural journeys await you');
+  const ctaButton1 = getSetting('hero', 'cta_button_1', 'Explore Packages');
+  const ctaButton2 = getSetting('hero', 'cta_button_2', 'WhatsApp Us');
+  
+  const badge1Title = getSetting('trust_badges', 'badge_1_title', 'Licensed Agent');
+  const badge1Subtitle = getSetting('trust_badges', 'badge_1_subtitle', 'Certified & Trusted');
+  const badge2Title = getSetting('trust_badges', 'badge_2_title', 'Secure Booking');
+  const badge2Subtitle = getSetting('trust_badges', 'badge_2_subtitle', 'Safe & Reliable');
+  const badge3Title = getSetting('trust_badges', 'badge_3_title', 'Expert Guides');
+  const badge3Subtitle = getSetting('trust_badges', 'badge_3_subtitle', 'Local Knowledge');
+  
+  const featuredTitle = getSetting('featured', 'section_title', 'Featured Safari Packages');
+  const featuredSubtitle = getSetting('featured', 'section_subtitle', 'Explore our most popular adventures');
+  
+  const whatsappNumber = getSetting('footer', 'whatsapp', '254732210344');
+
   return (
     <>
       <SEO />
@@ -65,22 +86,22 @@ const Index = () => {
         
         <div className="relative z-10 text-center text-white px-4 animate-fade-in">
           <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
-            Discover the Wild Beauty of <br />
-            <span className="text-accent drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">East Africa</span>
+            {heroTitleLine1} <br />
+            <span className="text-accent drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">{heroTitleLine2}</span>
           </h1>
           <p className="text-xl md:text-2xl mb-8 text-gray-100 max-w-2xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            Unforgettable safari adventures, pristine beaches, and cultural journeys await you
+            {heroSubtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/packages">
               <Button size="lg" className="bg-accent hover:bg-gold-shimmer text-accent-foreground text-lg px-8 py-6">
-                Explore Packages
+                {ctaButton1}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-            <a href="https://wa.me/254732210344?text=Hello%20Bush%20%26%20Wine%20Adventures" target="_blank" rel="noopener noreferrer">
+            <a href={`https://wa.me/${whatsappNumber}?text=Hello%20Bush%20%26%20Wine%20Adventures`} target="_blank" rel="noopener noreferrer">
               <Button size="lg" variant="outline" className="text-lg px-8 py-6 bg-white/10 hover:bg-white/20 text-white border-white">
-                WhatsApp Us
+                {ctaButton2}
               </Button>
             </a>
           </div>
@@ -94,22 +115,22 @@ const Index = () => {
             <div className="flex items-center gap-4 justify-center">
               <Award className="h-12 w-12 text-accent" />
               <div>
-                <h3 className="font-semibold text-lg text-foreground">Licensed Agent</h3>
-                <p className="text-sm text-primary">Certified & Trusted</p>
+                <h3 className="font-semibold text-lg text-foreground">{badge1Title}</h3>
+                <p className="text-sm text-primary">{badge1Subtitle}</p>
               </div>
             </div>
             <div className="flex items-center gap-4 justify-center">
               <Shield className="h-12 w-12 text-accent" />
               <div>
-                <h3 className="font-semibold text-lg text-foreground">Secure Booking</h3>
-                <p className="text-sm text-primary">Safe & Reliable</p>
+                <h3 className="font-semibold text-lg text-foreground">{badge2Title}</h3>
+                <p className="text-sm text-primary">{badge2Subtitle}</p>
               </div>
             </div>
             <div className="flex items-center gap-4 justify-center">
               <Users className="h-12 w-12 text-accent" />
               <div>
-                <h3 className="font-semibold text-lg text-foreground">Expert Guides</h3>
-                <p className="text-sm text-primary">Local Knowledge</p>
+                <h3 className="font-semibold text-lg text-foreground">{badge3Title}</h3>
+                <p className="text-sm text-primary">{badge3Subtitle}</p>
               </div>
             </div>
           </div>
@@ -120,9 +141,9 @@ const Index = () => {
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12 animate-fade-in">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Featured Adventures</h2>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">{featuredTitle}</h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Handpicked experiences for unforgettable memories
+              {featuredSubtitle}
             </p>
           </div>
 

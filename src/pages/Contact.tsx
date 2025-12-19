@@ -11,9 +11,11 @@ import mpesaLogo from '@/assets/mpesa-logo.png';
 import paymentMethods from '@/assets/payment-methods.png';
 import paypalLogo from '@/assets/paypal-logo.png';
 import { supabase } from '@/integrations/supabase/client';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 
 const Contact = () => {
   const { toast } = useToast();
+  const { getSetting } = useSiteSettings();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -22,6 +24,10 @@ const Contact = () => {
     message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const contactTitle = getSetting('contact_page', 'title', 'Contact Us');
+  const contactSubtitle = getSetting('contact_page', 'subtitle', "Let's Plan Your Next Adventure");
+  const formTitle = getSetting('contact_page', 'form_title', 'Send us a Message');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,8 +82,8 @@ const Contact = () => {
           <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">Contact Us</h1>
-          <p className="text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Let's Plan Your Next Adventure</p>
+          <h1 className="text-5xl md:text-6xl font-bold mb-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{contactTitle}</h1>
+          <p className="text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{contactSubtitle}</p>
         </div>
       </section>
 
@@ -86,7 +92,7 @@ const Contact = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
             {/* Contact Form */}
             <Card className="p-8">
-              <h2 className="text-3xl font-bold mb-6 text-primary">Send Us a Message</h2>
+              <h2 className="text-3xl font-bold mb-6 text-primary">{formTitle}</h2>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium mb-2">
