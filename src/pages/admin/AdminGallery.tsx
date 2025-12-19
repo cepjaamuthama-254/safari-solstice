@@ -14,7 +14,8 @@ import {
   EyeOff,
   ImageIcon,
   Sparkles,
-  X
+  X,
+  Download,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -29,6 +30,45 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { gallerySeedImages, heroSeedImages, SeedImage } from '@/data/imageSeedData';
+
+// Import all gallery images
+import busImg from '@/assets/gallery/bus.jpg';
+import climbingImg from '@/assets/gallery/climbing.jpg';
+import team1Img from '@/assets/gallery/team-1.jpg';
+import team2Img from '@/assets/gallery/team-2.jpg';
+import team3Img from '@/assets/gallery/team-3.jpg';
+import team4Img from '@/assets/gallery/team-4.jpg';
+import teamBuildingImg from '@/assets/gallery/team-building.jpg';
+import vehicleImg from '@/assets/gallery/vehicle.jpg';
+import ziplineImg from '@/assets/gallery/zipline.jpg';
+
+// Import hero images
+import heroSafariImg from '@/assets/hero-safari.jpg';
+import heroBeachImg from '@/assets/hero-beach.jpg';
+import aboutHeroImg from '@/assets/about-hero.jpeg';
+import masaiMaraImg from '@/assets/masai-mara.jpg';
+import dianiBeachImg from '@/assets/diani-beach.jpg';
+import amboselisafariImg from '@/assets/amboseli-safari.jpg';
+
+// Map paths to imported images
+const imageMap: Record<string, string> = {
+  '/src/assets/gallery/bus.jpg': busImg,
+  '/src/assets/gallery/climbing.jpg': climbingImg,
+  '/src/assets/gallery/team-1.jpg': team1Img,
+  '/src/assets/gallery/team-2.jpg': team2Img,
+  '/src/assets/gallery/team-3.jpg': team3Img,
+  '/src/assets/gallery/team-4.jpg': team4Img,
+  '/src/assets/gallery/team-building.jpg': teamBuildingImg,
+  '/src/assets/gallery/vehicle.jpg': vehicleImg,
+  '/src/assets/gallery/zipline.jpg': ziplineImg,
+  '/src/assets/hero-safari.jpg': heroSafariImg,
+  '/src/assets/hero-beach.jpg': heroBeachImg,
+  '/src/assets/about-hero.jpeg': aboutHeroImg,
+  '/src/assets/masai-mara.jpg': masaiMaraImg,
+  '/src/assets/diani-beach.jpg': dianiBeachImg,
+  '/src/assets/amboseli-safari.jpg': amboselisafariImg,
+};
 
 interface WebsiteImage {
   id: string;
@@ -47,6 +87,7 @@ export default function AdminGallery() {
   const [images, setImages] = useState<WebsiteImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -83,6 +124,101 @@ export default function AdminGallery() {
       });
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function importSeedImages() {
+    const seedImages = activeTab === 'gallery' ? gallerySeedImages : heroSeedImages;
+    
+    if (images.length > 0) {
+      const confirmImport = window.confirm(
+        `You already have ${images.length} images. Import will add ${seedImages.length} more. Continue?`
+      );
+      if (!confirmImport) return;
+    }
+
+    setImporting(true);
+    let successCount = 0;
+    let failCount = 0;
+
+    try {
+      for (let i = 0; i < seedImages.length; i++) {
+        const seedImage = seedImages[i];
+        const imageUrl = imageMap[seedImage.localPath];
+        
+        if (!imageUrl) {
+          console.error(`Image not found: ${seedImage.localPath}`);
+          failCount++;
+          continue;
+        }
+
+        try {
+          // Fetch the image as blob
+          const response = await fetch(imageUrl);
+          const blob = await response.blob();
+          
+          // Generate unique file path
+          const fileExt = seedImage.localPath.split('.').pop() || 'jpg';
+          const fileName = `${activeTab}/${Date.now()}-${seedImage.name.toLowerCase().replace(/\s+/g, '-')}.${fileExt}`;
+
+          // Upload to storage
+          const { error: uploadError } = await supabase.storage
+            .from('website-images')
+            .upload(fileName, blob, { contentType: blob.type });
+
+          if (uploadError) {
+            console.error(`Upload error for ${seedImage.name}:`, uploadError);
+            failCount++;
+            continue;
+          }
+
+          // Get public URL
+          const { data: { publicUrl } } = supabase.storage
+            .from('website-images')
+            .getPublicUrl(fileName);
+
+          // Save to database
+          const { error: dbError } = await supabase
+            .from('website_images')
+            .insert({
+              name: seedImage.name,
+              alt_text: seedImage.alt_text,
+              category: activeTab,
+              storage_path: fileName,
+              url: publicUrl,
+              display_order: images.length + i,
+              is_active: true,
+            });
+
+          if (dbError) {
+            console.error(`DB error for ${seedImage.name}:`, dbError);
+            failCount++;
+            continue;
+          }
+
+          successCount++;
+        } catch (err) {
+          console.error(`Error importing ${seedImage.name}:`, err);
+          failCount++;
+        }
+      }
+
+      toast({
+        title: 'Import Complete',
+        description: `Successfully imported ${successCount} images${failCount > 0 ? `, ${failCount} failed` : ''}`,
+        variant: successCount > 0 ? 'default' : 'destructive',
+      });
+
+      loadImages();
+    } catch (error: any) {
+      console.error('Import error:', error);
+      toast({
+        title: 'Import Failed',
+        description: error.message || 'Failed to import images',
+        variant: 'destructive',
+      });
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -270,14 +406,34 @@ export default function AdminGallery() {
 
         <TabsContent value="gallery" className="mt-6 space-y-6">
           <Card className="border-primary/20 bg-primary/5">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ImageIcon className="h-5 w-5 text-primary" />
-                Gallery Section
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                These images appear in the public Gallery page. Visitors can view and browse through them.
-              </p>
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <ImageIcon className="h-5 w-5 text-primary" />
+                  Gallery Section
+                </CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">
+                  These images appear in the public Gallery page. Visitors can view and browse through them.
+                </p>
+              </div>
+              <Button
+                onClick={importSeedImages}
+                disabled={importing}
+                variant="outline"
+                className="shrink-0"
+              >
+                {importing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Importing...
+                  </>
+                ) : (
+                  <>
+                    <Download className="mr-2 h-4 w-4" />
+                    Import All ({gallerySeedImages.length})
+                  </>
+                )}
+              </Button>
             </CardHeader>
           </Card>
           
@@ -305,15 +461,35 @@ export default function AdminGallery() {
 
         <TabsContent value="hero" className="mt-6 space-y-6">
           <Card className="border-accent/20 bg-accent/5">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-accent" />
-                Hero Section
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                These images appear as large banner/hero images on the homepage and other pages.
-                Recommended size: 1920x1080 pixels (16:9 aspect ratio).
-              </p>
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-accent" />
+                  Hero Section
+                </CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">
+                  These images appear as large banner/hero images on the homepage and other pages.
+                  Recommended size: 1920x1080 pixels (16:9 aspect ratio).
+                </p>
+              </div>
+              <Button
+                onClick={importSeedImages}
+                disabled={importing}
+                variant="outline"
+                className="shrink-0"
+              >
+                {importing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Importing...
+                  </>
+                ) : (
+                  <>
+                    <Download className="mr-2 h-4 w-4" />
+                    Import All ({heroSeedImages.length})
+                  </>
+                )}
+              </Button>
             </CardHeader>
           </Card>
 
