@@ -16,6 +16,7 @@ import {
   Sparkles,
   X,
   Download,
+  Pencil,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -383,6 +384,61 @@ export default function AdminGallery() {
     }
   }
 
+  async function replaceImage(image: WebsiteImage, file: File) {
+    try {
+      // Delete old image from storage
+      await supabase.storage
+        .from('website-images')
+        .remove([image.storage_path]);
+
+      // Upload new image
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${activeTab}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('website-images')
+        .upload(fileName, file);
+
+      if (uploadError) throw uploadError;
+
+      // Get new public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('website-images')
+        .getPublicUrl(fileName);
+
+      // Update database record
+      const { error: dbError } = await supabase
+        .from('website_images')
+        .update({ 
+          storage_path: fileName, 
+          url: publicUrl,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', image.id);
+
+      if (dbError) throw dbError;
+
+      // Update local state
+      setImages(images.map(img => 
+        img.id === image.id 
+          ? { ...img, storage_path: fileName, url: publicUrl } 
+          : img
+      ));
+
+      toast({
+        title: 'Image Replaced',
+        description: `"${image.name}" has been updated`,
+      });
+    } catch (error: any) {
+      console.error('Replace error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to replace image',
+        variant: 'destructive',
+      });
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -453,9 +509,11 @@ export default function AdminGallery() {
           <ImagesGrid
             loading={loading}
             images={images}
+            category="gallery"
             onToggleActive={toggleImageActive}
             onDelete={deleteImage}
             onPreview={setPreviewImage}
+            onReplace={replaceImage}
           />
         </TabsContent>
 
@@ -509,9 +567,11 @@ export default function AdminGallery() {
           <ImagesGrid
             loading={loading}
             images={images}
+            category="hero"
             onToggleActive={toggleImageActive}
             onDelete={deleteImage}
             onPreview={setPreviewImage}
+            onReplace={replaceImage}
           />
         </TabsContent>
       </Tabs>
@@ -667,12 +727,38 @@ function UploadSection({
 interface ImagesGridProps {
   loading: boolean;
   images: WebsiteImage[];
+  category: 'gallery' | 'hero';
   onToggleActive: (image: WebsiteImage) => Promise<void>;
   onDelete: (image: WebsiteImage) => Promise<void>;
   onPreview: (url: string) => void;
+  onReplace: (image: WebsiteImage, file: File) => Promise<void>;
 }
 
-function ImagesGrid({ loading, images, onToggleActive, onDelete, onPreview }: ImagesGridProps) {
+function ImagesGrid({ loading, images, category, onToggleActive, onDelete, onPreview, onReplace }: ImagesGridProps) {
+  const replaceInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  const handleReplaceClick = (imageId: string) => {
+    replaceInputRefs.current[imageId]?.click();
+  };
+
+  const handleFileChange = async (image: WebsiteImage, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      return;
+    }
+
+    await onReplace(image, file);
+    e.target.value = '';
+  };
+
   if (loading) {
     return (
       <Card>
@@ -698,13 +784,20 @@ function ImagesGrid({ loading, images, onToggleActive, onDelete, onPreview }: Im
     );
   }
 
+  const isHero = category === 'hero';
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Current Images ({images.length})</CardTitle>
+        {isHero && (
+          <p className="text-sm text-muted-foreground">
+            <strong>Recommended:</strong> 1920×1080px (16:9), Max 5MB, JPG/PNG/WebP
+          </p>
+        )}
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={`grid gap-4 ${isHero ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'}`}>
           {images.map((image) => (
             <div
               key={image.id}
@@ -712,7 +805,7 @@ function ImagesGrid({ loading, images, onToggleActive, onDelete, onPreview }: Im
                 image.is_active ? 'border-border' : 'border-destructive/50 opacity-60'
               }`}
             >
-              <div className="aspect-square">
+              <div className={isHero ? 'aspect-video' : 'aspect-square'}>
                 <img
                   src={image.url}
                   alt={image.alt_text || image.name}
@@ -721,9 +814,18 @@ function ImagesGrid({ loading, images, onToggleActive, onDelete, onPreview }: Im
                 />
               </div>
               
+              {/* Hidden file input for replace */}
+              <input
+                ref={(el) => { replaceInputRefs.current[image.id] = el; }}
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleFileChange(image, e)}
+                className="hidden"
+              />
+              
               {/* Overlay */}
               <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
-                <div className="flex justify-end gap-1">
+                <div className="flex justify-end gap-1 flex-wrap">
                   <Button
                     variant="secondary"
                     size="icon"
@@ -733,6 +835,17 @@ function ImagesGrid({ loading, images, onToggleActive, onDelete, onPreview }: Im
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
+                  {isHero && (
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => handleReplaceClick(image.id)}
+                      title="Replace Image"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
                   <Button
                     variant="secondary"
                     size="icon"
@@ -770,8 +883,11 @@ function ImagesGrid({ loading, images, onToggleActive, onDelete, onPreview }: Im
                     </AlertDialogContent>
                   </AlertDialog>
                 </div>
-                <div className="text-white text-sm truncate">
-                  {image.name}
+                <div className="text-white">
+                  <p className="text-sm font-medium truncate">{image.name}</p>
+                  {isHero && (
+                    <p className="text-xs text-white/70">Click pencil to replace</p>
+                  )}
                 </div>
               </div>
 
