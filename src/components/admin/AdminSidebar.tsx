@@ -42,9 +42,9 @@ export function AdminSidebar() {
   };
 
   return (
-    <Sidebar className={collapsed ? 'w-16' : 'w-64'} collapsible="icon">
-      <SidebarContent>
-        <div className={`p-4 border-b ${collapsed ? 'flex justify-center' : ''}`}>
+    <Sidebar className={`${collapsed ? 'w-16' : 'w-64'} bg-card border-r border-border`} collapsible="icon">
+      <SidebarContent className="bg-card">
+        <div className={`p-4 border-b border-border ${collapsed ? 'flex justify-center' : ''}`}>
           <img 
             src={bushLogo} 
             alt="Bush & Wine Adventures" 
@@ -53,7 +53,7 @@ export function AdminSidebar() {
         </div>
 
         <SidebarGroup>
-          <SidebarGroupLabel className={collapsed ? 'sr-only' : ''}>
+          <SidebarGroupLabel className={`${collapsed ? 'sr-only' : ''} text-muted-foreground`}>
             Menu
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -66,7 +66,7 @@ export function AdminSidebar() {
                       className={({ isActive }) =>
                         isActive
                           ? 'bg-primary text-primary-foreground font-medium'
-                          : 'hover:bg-accent'
+                          : 'text-foreground hover:bg-accent hover:text-accent-foreground'
                       }
                     >
                       <item.icon className="h-4 w-4" />
