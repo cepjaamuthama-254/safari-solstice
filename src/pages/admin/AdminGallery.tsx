@@ -17,6 +17,8 @@ import {
   X,
   Download,
   Pencil,
+  Video,
+  Play,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -90,7 +92,11 @@ export default function AdminGallery() {
   const [uploading, setUploading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [heroVideoUrl, setHeroVideoUrl] = useState<string>('/videos/hero-video.mp4');
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [previewVideo, setPreviewVideo] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   // Upload form state
@@ -103,7 +109,28 @@ export default function AdminGallery() {
 
   useEffect(() => {
     loadImages();
+    if (activeTab === 'hero') {
+      loadHeroVideo();
+    }
   }, [activeTab]);
+
+  async function loadHeroVideo() {
+    try {
+      // Check if there's a video in storage
+      const { data } = await supabase.storage
+        .from('website-images')
+        .list('videos', { limit: 1 });
+      
+      if (data && data.length > 0) {
+        const { data: { publicUrl } } = supabase.storage
+          .from('website-images')
+          .getPublicUrl(`videos/${data[0].name}`);
+        setHeroVideoUrl(publicUrl);
+      }
+    } catch (error) {
+      console.error('Error loading hero video:', error);
+    }
+  }
 
   async function loadImages() {
     setLoading(true);
@@ -439,6 +466,77 @@ export default function AdminGallery() {
     }
   }
 
+  async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('video/')) {
+      toast({
+        title: 'Invalid file',
+        description: 'Please select a video file (MP4, WebM, etc.)',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    // Validate file size (max 50MB)
+    if (file.size > 50 * 1024 * 1024) {
+      toast({
+        title: 'File too large',
+        description: 'Please select a video under 50MB',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setUploadingVideo(true);
+    try {
+      // Delete existing videos in the folder
+      const { data: existingVideos } = await supabase.storage
+        .from('website-images')
+        .list('videos');
+
+      if (existingVideos && existingVideos.length > 0) {
+        await supabase.storage
+          .from('website-images')
+          .remove(existingVideos.map(v => `videos/${v.name}`));
+      }
+
+      // Upload new video
+      const fileExt = file.name.split('.').pop();
+      const fileName = `videos/hero-video-${Date.now()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('website-images')
+        .upload(fileName, file);
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('website-images')
+        .getPublicUrl(fileName);
+
+      setHeroVideoUrl(publicUrl);
+
+      toast({
+        title: 'Video Updated',
+        description: 'Hero video has been replaced successfully',
+      });
+    } catch (error: any) {
+      console.error('Video upload error:', error);
+      toast({
+        title: 'Upload Failed',
+        description: error.message || 'Failed to upload video',
+        variant: 'destructive',
+      });
+    } finally {
+      setUploadingVideo(false);
+      if (videoInputRef.current) videoInputRef.current.value = '';
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -573,6 +671,77 @@ export default function AdminGallery() {
             onPreview={setPreviewImage}
             onReplace={replaceImage}
           />
+
+          {/* Hero Video Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Video className="h-5 w-5" />
+                Hero Video
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                This video plays in the background of the homepage hero section.
+                <br />
+                <strong>Recommended:</strong> MP4 format, 1920×1080px (16:9), Max 50MB
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Current Video Preview */}
+              <div className="relative aspect-video rounded-lg overflow-hidden bg-black">
+                <video
+                  src={heroVideoUrl}
+                  className="w-full h-full object-cover"
+                  muted
+                  loop
+                  playsInline
+                  onClick={() => setPreviewVideo(heroVideoUrl)}
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                     onClick={() => setPreviewVideo(heroVideoUrl)}>
+                  <Play className="h-16 w-16 text-white" />
+                </div>
+                <Badge className="absolute top-2 left-2 bg-black/70">
+                  Current Video
+                </Badge>
+              </div>
+
+              {/* Upload New Video */}
+              <div className="flex items-center gap-4">
+                <input
+                  ref={videoInputRef}
+                  type="file"
+                  accept="video/*"
+                  onChange={handleVideoUpload}
+                  className="hidden"
+                />
+                <Button
+                  onClick={() => videoInputRef.current?.click()}
+                  disabled={uploadingVideo}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  {uploadingVideo ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Uploading Video...
+                    </>
+                  ) : (
+                    <>
+                      <Pencil className="mr-2 h-4 w-4" />
+                      Replace Video
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => setPreviewVideo(heroVideoUrl)}
+                >
+                  <Play className="mr-2 h-4 w-4" />
+                  Preview
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 
@@ -592,6 +761,28 @@ export default function AdminGallery() {
             src={previewImage}
             alt="Preview"
             className="max-w-full max-h-[90vh] object-contain"
+          />
+        </div>
+      )}
+
+      {/* Video Preview Modal */}
+      {previewVideo && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setPreviewVideo(null)}
+        >
+          <button
+            onClick={() => setPreviewVideo(null)}
+            className="absolute top-4 right-4 text-white hover:text-accent z-10"
+          >
+            <X className="h-8 w-8" />
+          </button>
+          <video
+            src={previewVideo}
+            className="max-w-full max-h-[90vh]"
+            controls
+            autoPlay
+            onClick={(e) => e.stopPropagation()}
           />
         </div>
       )}
