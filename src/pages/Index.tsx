@@ -6,24 +6,39 @@ import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
 import { packages as staticPackages } from '@/data/packages';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
+import { supabase } from '@/integrations/supabase/client';
 import heroSafari from '@/assets/hero-safari.jpg';
 
 const Index = () => {
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [heroVideoUrl, setHeroVideoUrl] = useState<string>('/videos/hero-video.mp4');
 
   useEffect(() => {
-    async function loadPackages() {
+    async function loadData() {
       try {
+        // Load packages
         const data = await supabasePackagesService.getPublishedPackages();
         setSupabasePackages(data);
+        
+        // Load hero video from Supabase if available
+        const { data: videos } = await supabase.storage
+          .from('website-images')
+          .list('videos', { limit: 1 });
+        
+        if (videos && videos.length > 0) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('website-images')
+            .getPublicUrl(`videos/${videos[0].name}`);
+          setHeroVideoUrl(publicUrl);
+        }
       } catch (error) {
-        console.error('Failed to load Supabase packages:', error);
+        console.error('Failed to load data:', error);
       } finally {
         setLoading(false);
       }
     }
-    loadPackages();
+    loadData();
   }, []);
 
   // Use Supabase packages if available, otherwise fall back to static featured packages
@@ -44,7 +59,7 @@ const Index = () => {
           poster={heroSafari}
           className="absolute inset-0 w-full h-full object-cover"
         >
-          <source src="/videos/hero-video.mp4" type="video/mp4" />
+          <source src={heroVideoUrl} type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/70" />
         
