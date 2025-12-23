@@ -14,6 +14,346 @@ export type Database = {
   }
   public: {
     Tables: {
+      bw_business_settings: {
+        Row: {
+          address: string | null
+          bank_details: string | null
+          business_name: string
+          created_at: string
+          currency: string | null
+          email: string | null
+          id: string
+          invoice_prefix: string | null
+          logo_url: string | null
+          phone: string | null
+          tax_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          bank_details?: string | null
+          business_name?: string
+          created_at?: string
+          currency?: string | null
+          email?: string | null
+          id?: string
+          invoice_prefix?: string | null
+          logo_url?: string | null
+          phone?: string | null
+          tax_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          bank_details?: string | null
+          business_name?: string
+          created_at?: string
+          currency?: string | null
+          email?: string | null
+          id?: string
+          invoice_prefix?: string | null
+          logo_url?: string | null
+          phone?: string | null
+          tax_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bw_clients: {
+        Row: {
+          address: string | null
+          company: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bw_invoice_items: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          invoice_id: string
+          quantity: number
+          total: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          invoice_id: string
+          quantity?: number
+          total: number
+          unit_price: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          invoice_id?: string
+          quantity?: number
+          total?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bw_invoice_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "bw_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bw_invoice_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          invoice_id: string
+          notes: string | null
+          payment_date: string
+          payment_method: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          invoice_id: string
+          notes?: string | null
+          payment_date?: string
+          payment_method: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          notes?: string | null
+          payment_date?: string
+          payment_method?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bw_invoice_payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "bw_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bw_invoices: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          date: string
+          due_date: string
+          id: string
+          invoice_number: string
+          linked_package_id: string | null
+          notes: string | null
+          status: string
+          subtotal: number
+          tax_amount: number | null
+          tax_rate: number | null
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          date?: string
+          due_date: string
+          id?: string
+          invoice_number: string
+          linked_package_id?: string | null
+          notes?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number | null
+          tax_rate?: number | null
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          date?: string
+          due_date?: string
+          id?: string
+          invoice_number?: string
+          linked_package_id?: string | null
+          notes?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number | null
+          tax_rate?: number | null
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bw_invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "bw_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bw_invoices_linked_package_id_fkey"
+            columns: ["linked_package_id"]
+            isOneToOne: false
+            referencedRelation: "bw_tour_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bw_tour_packages: {
+        Row: {
+          base_cost: number
+          created_at: string
+          default_price: number
+          description: string | null
+          duration: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          base_cost?: number
+          created_at?: string
+          default_price?: number
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          base_cost?: number
+          created_at?: string
+          default_price?: number
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bw_transactions: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          date: string
+          description: string | null
+          id: string
+          is_recurring: boolean
+          linked_client_id: string | null
+          linked_package_id: string | null
+          payment_method: string
+          receipt_url: string | null
+          recurring_interval: string | null
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          date?: string
+          description?: string | null
+          id?: string
+          is_recurring?: boolean
+          linked_client_id?: string | null
+          linked_package_id?: string | null
+          payment_method: string
+          receipt_url?: string | null
+          recurring_interval?: string | null
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          date?: string
+          description?: string | null
+          id?: string
+          is_recurring?: boolean
+          linked_client_id?: string | null
+          linked_package_id?: string | null
+          payment_method?: string
+          receipt_url?: string | null
+          recurring_interval?: string | null
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bw_transactions_linked_client_id_fkey"
+            columns: ["linked_client_id"]
+            isOneToOne: false
+            referencedRelation: "bw_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bw_transactions_linked_package_id_fkey"
+            columns: ["linked_package_id"]
+            isOneToOne: false
+            referencedRelation: "bw_tour_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_submissions: {
         Row: {
           created_at: string
