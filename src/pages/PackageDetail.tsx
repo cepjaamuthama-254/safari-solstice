@@ -129,12 +129,12 @@ const PackageDetail = () => {
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/40" />
         </div>
-        <div className="relative z-10 text-center text-white px-4 max-w-4xl">
-          <span className="inline-block px-4 py-2 bg-accent text-accent-foreground text-sm font-semibold rounded-full mb-4">
+        <div className="relative z-10 text-center text-white px-4 max-w-3xl">
+          <span className="inline-block px-3 py-1.5 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-3">
             {packageData.category.toUpperCase()}
           </span>
-          <h1 className="text-4xl md:text-6xl font-bold mb-4">{packageData.title}</h1>
-          <p className="text-xl mb-6">{packageData.summary}</p>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 leading-tight">{packageData.title}</h1>
+          <p className="text-sm sm:text-base md:text-lg mb-5 line-clamp-3">{packageData.summary}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/contact">
               <Button size="lg" className="bg-accent hover:bg-gold-shimmer text-accent-foreground">
