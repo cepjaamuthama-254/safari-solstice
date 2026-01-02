@@ -22,6 +22,7 @@ export type Database = {
           created_at: string
           currency: string | null
           email: string | null
+          exchange_rate: number | null
           id: string
           invoice_prefix: string | null
           logo_url: string | null
@@ -37,6 +38,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           email?: string | null
+          exchange_rate?: number | null
           id?: string
           invoice_prefix?: string | null
           logo_url?: string | null
@@ -52,6 +54,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           email?: string | null
+          exchange_rate?: number | null
           id?: string
           invoice_prefix?: string | null
           logo_url?: string | null
@@ -469,8 +472,10 @@ export type Database = {
           currency: string
           description: string | null
           duration: string | null
+          exclusions: Json | null
           id: string
           image_url: string | null
+          inclusions: Json | null
           is_active: boolean
           price: number
           price_non_resident: number | null
@@ -484,8 +489,10 @@ export type Database = {
           currency?: string
           description?: string | null
           duration?: string | null
+          exclusions?: Json | null
           id?: string
           image_url?: string | null
+          inclusions?: Json | null
           is_active?: boolean
           price?: number
           price_non_resident?: number | null
@@ -499,8 +506,10 @@ export type Database = {
           currency?: string
           description?: string | null
           duration?: string | null
+          exclusions?: Json | null
           id?: string
           image_url?: string | null
+          inclusions?: Json | null
           is_active?: boolean
           price?: number
           price_non_resident?: number | null

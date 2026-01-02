@@ -12,6 +12,8 @@ export interface SupabaseTourPackage {
   image_url: string | null;
   category: string;
   is_active: boolean;
+  inclusions: string[];
+  exclusions: string[];
   created_at: string;
   updated_at: string;
 }

@@ -98,6 +98,8 @@ export default function AdminPackages() {
         duration: pkg.itinerary?.length ? `${pkg.itinerary.length} Days` : null,
         image_url: pkg.featured_image,
         is_active: true,
+        inclusions: pkg.inclusions || [],
+        exclusions: pkg.exclusions || [],
       });
       toast({
         title: 'Package imported',
@@ -135,6 +137,8 @@ export default function AdminPackages() {
           duration: pkg.itinerary?.length ? `${pkg.itinerary.length} Days` : null,
           image_url: pkg.featured_image,
           is_active: true,
+          inclusions: pkg.inclusions || [],
+          exclusions: pkg.exclusions || [],
         });
         successCount++;
       } catch (error) {

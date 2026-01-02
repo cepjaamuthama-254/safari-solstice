@@ -12,8 +12,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, RefreshCw, ImageIcon, Upload, X } from 'lucide-react';
+import { ArrowLeft, RefreshCw, ImageIcon, Upload, X, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 const packageSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
@@ -26,6 +27,8 @@ const packageSchema = z.object({
   duration: z.string().optional(),
   image_url: z.string().optional(),
   is_active: z.boolean().default(true),
+  inclusions: z.array(z.string()).default([]),
+  exclusions: z.array(z.string()).default([]),
 });
 
 type PackageFormData = z.infer<typeof packageSchema>;
@@ -52,8 +55,13 @@ export default function AdminPackageEditor() {
       duration: '',
       image_url: '',
       is_active: true,
+      inclusions: [],
+      exclusions: [],
     },
   });
+
+  const [newInclusion, setNewInclusion] = useState('');
+  const [newExclusion, setNewExclusion] = useState('');
 
   useEffect(() => {
     if (isEdit) {
@@ -77,6 +85,8 @@ export default function AdminPackageEditor() {
           duration: pkg.duration || '',
           image_url: pkg.image_url || '',
           is_active: pkg.is_active,
+          inclusions: pkg.inclusions || [],
+          exclusions: pkg.exclusions || [],
         });
       } else {
         toast({
@@ -169,6 +179,8 @@ export default function AdminPackageEditor() {
           duration: data.duration || null,
           image_url: data.image_url || null,
           is_active: data.is_active,
+          inclusions: data.inclusions,
+          exclusions: data.exclusions,
         });
         toast({
           title: 'Package created',
@@ -460,6 +472,128 @@ export default function AdminPackageEditor() {
                       </FormItem>
                     )}
                   />
+                </CardContent>
+              </Card>
+
+              {/* Inclusions & Exclusions */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Inclusions & Exclusions</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Inclusions */}
+                  <div className="space-y-3">
+                    <FormLabel>What's Included</FormLabel>
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="e.g., Park entrance fees"
+                        value={newInclusion}
+                        onChange={(e) => setNewInclusion(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && newInclusion.trim()) {
+                            e.preventDefault();
+                            const current = form.getValues('inclusions') || [];
+                            form.setValue('inclusions', [...current, newInclusion.trim()], { shouldDirty: true });
+                            setNewInclusion('');
+                          }
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          if (newInclusion.trim()) {
+                            const current = form.getValues('inclusions') || [];
+                            form.setValue('inclusions', [...current, newInclusion.trim()], { shouldDirty: true });
+                            setNewInclusion('');
+                          }
+                        }}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      {(watchedValues.inclusions || []).map((item, index) => (
+                        <div key={index} className="flex items-center gap-2 p-2 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
+                          <span className="flex-1 text-sm">{item}</span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-destructive hover:text-destructive"
+                            onClick={() => {
+                              const current = form.getValues('inclusions') || [];
+                              form.setValue('inclusions', current.filter((_, i) => i !== index), { shouldDirty: true });
+                            }}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))}
+                      {(watchedValues.inclusions || []).length === 0 && (
+                        <p className="text-sm text-muted-foreground italic">No inclusions added yet</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Exclusions */}
+                  <div className="space-y-3">
+                    <FormLabel>What's Not Included</FormLabel>
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="e.g., International flights"
+                        value={newExclusion}
+                        onChange={(e) => setNewExclusion(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && newExclusion.trim()) {
+                            e.preventDefault();
+                            const current = form.getValues('exclusions') || [];
+                            form.setValue('exclusions', [...current, newExclusion.trim()], { shouldDirty: true });
+                            setNewExclusion('');
+                          }
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          if (newExclusion.trim()) {
+                            const current = form.getValues('exclusions') || [];
+                            form.setValue('exclusions', [...current, newExclusion.trim()], { shouldDirty: true });
+                            setNewExclusion('');
+                          }
+                        }}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      {(watchedValues.exclusions || []).map((item, index) => (
+                        <div key={index} className="flex items-center gap-2 p-2 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-200 dark:border-red-800">
+                          <span className="flex-1 text-sm">{item}</span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-destructive hover:text-destructive"
+                            onClick={() => {
+                              const current = form.getValues('exclusions') || [];
+                              form.setValue('exclusions', current.filter((_, i) => i !== index), { shouldDirty: true });
+                            }}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))}
+                      {(watchedValues.exclusions || []).length === 0 && (
+                        <p className="text-sm text-muted-foreground italic">No exclusions added yet</p>
+                      )}
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
