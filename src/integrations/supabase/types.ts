@@ -19,13 +19,16 @@ export type Database = {
           address: string | null
           bank_details: string | null
           business_name: string
+          category_warning_threshold: number | null
           created_at: string
           currency: string | null
           email: string | null
           exchange_rate: number | null
+          expense_warning_threshold: number | null
           id: string
           invoice_prefix: string | null
           logo_url: string | null
+          low_cash_warning_amount: number | null
           phone: string | null
           tax_id: string | null
           updated_at: string
@@ -35,13 +38,16 @@ export type Database = {
           address?: string | null
           bank_details?: string | null
           business_name?: string
+          category_warning_threshold?: number | null
           created_at?: string
           currency?: string | null
           email?: string | null
           exchange_rate?: number | null
+          expense_warning_threshold?: number | null
           id?: string
           invoice_prefix?: string | null
           logo_url?: string | null
+          low_cash_warning_amount?: number | null
           phone?: string | null
           tax_id?: string | null
           updated_at?: string
@@ -51,13 +57,16 @@ export type Database = {
           address?: string | null
           bank_details?: string | null
           business_name?: string
+          category_warning_threshold?: number | null
           created_at?: string
           currency?: string | null
           email?: string | null
           exchange_rate?: number | null
+          expense_warning_threshold?: number | null
           id?: string
           invoice_prefix?: string | null
           logo_url?: string | null
+          low_cash_warning_amount?: number | null
           phone?: string | null
           tax_id?: string | null
           updated_at?: string
@@ -99,6 +108,48 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bw_documents: {
+        Row: {
+          category: string
+          created_at: string
+          expiry_date: string | null
+          file_name: string
+          file_size: number | null
+          file_url: string
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          expiry_date?: string | null
+          file_name: string
+          file_size?: number | null
+          file_url: string
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          expiry_date?: string | null
+          file_name?: string
+          file_size?: number | null
+          file_url?: string
+          id?: string
+          name?: string
+          notes?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -249,6 +300,232 @@ export type Database = {
           },
         ]
       }
+      bw_quotations: {
+        Row: {
+          client_id: string | null
+          converted_invoice_id: string | null
+          created_at: string
+          currency: string
+          date: string
+          id: string
+          items: Json
+          linked_package_id: string | null
+          notes: string | null
+          quotation_number: string
+          status: string
+          subtotal: number
+          tax_amount: number | null
+          tax_rate: number | null
+          terms: string | null
+          total: number
+          updated_at: string
+          user_id: string
+          valid_until: string
+        }
+        Insert: {
+          client_id?: string | null
+          converted_invoice_id?: string | null
+          created_at?: string
+          currency?: string
+          date?: string
+          id?: string
+          items?: Json
+          linked_package_id?: string | null
+          notes?: string | null
+          quotation_number: string
+          status?: string
+          subtotal?: number
+          tax_amount?: number | null
+          tax_rate?: number | null
+          terms?: string | null
+          total?: number
+          updated_at?: string
+          user_id: string
+          valid_until: string
+        }
+        Update: {
+          client_id?: string | null
+          converted_invoice_id?: string | null
+          created_at?: string
+          currency?: string
+          date?: string
+          id?: string
+          items?: Json
+          linked_package_id?: string | null
+          notes?: string | null
+          quotation_number?: string
+          status?: string
+          subtotal?: number
+          tax_amount?: number | null
+          tax_rate?: number | null
+          terms?: string | null
+          total?: number
+          updated_at?: string
+          user_id?: string
+          valid_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bw_quotations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "bw_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bw_quotations_converted_invoice_id_fkey"
+            columns: ["converted_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "bw_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bw_quotations_linked_package_id_fkey"
+            columns: ["linked_package_id"]
+            isOneToOne: false
+            referencedRelation: "bw_tour_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bw_receipts: {
+        Row: {
+          amount: number
+          amount_in_alternate_currency: number | null
+          client_id: string | null
+          client_name: string
+          created_at: string
+          currency: string
+          date: string
+          description: string | null
+          document_url: string | null
+          exchange_rate_used: number | null
+          id: string
+          linked_package_id: string | null
+          payment_method: string
+          receipt_number: string
+          received_by: string | null
+          received_from: string | null
+          source_id: string | null
+          source_type: string | null
+          tags: string[] | null
+          tour_package_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          amount_in_alternate_currency?: number | null
+          client_id?: string | null
+          client_name: string
+          created_at?: string
+          currency?: string
+          date?: string
+          description?: string | null
+          document_url?: string | null
+          exchange_rate_used?: number | null
+          id?: string
+          linked_package_id?: string | null
+          payment_method: string
+          receipt_number: string
+          received_by?: string | null
+          received_from?: string | null
+          source_id?: string | null
+          source_type?: string | null
+          tags?: string[] | null
+          tour_package_type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          amount_in_alternate_currency?: number | null
+          client_id?: string | null
+          client_name?: string
+          created_at?: string
+          currency?: string
+          date?: string
+          description?: string | null
+          document_url?: string | null
+          exchange_rate_used?: number | null
+          id?: string
+          linked_package_id?: string | null
+          payment_method?: string
+          receipt_number?: string
+          received_by?: string | null
+          received_from?: string | null
+          source_id?: string | null
+          source_type?: string | null
+          tags?: string[] | null
+          tour_package_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bw_receipts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "bw_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bw_receipts_linked_package_id_fkey"
+            columns: ["linked_package_id"]
+            isOneToOne: false
+            referencedRelation: "bw_tour_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bw_suppliers: {
+        Row: {
+          address: string | null
+          bank_details: string | null
+          category: string
+          contact_person: string | null
+          created_at: string
+          email: string | null
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          bank_details?: string | null
+          category?: string
+          contact_person?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          bank_details?: string | null
+          category?: string
+          contact_person?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bw_tour_packages: {
         Row: {
           base_cost: number
@@ -293,15 +570,21 @@ export type Database = {
           amount: number
           category: string
           created_at: string
+          currency: string
           date: string
           description: string | null
+          exchange_rate_used: number | null
+          expense_type: string | null
           id: string
+          is_reconciled: boolean
           is_recurring: boolean
           linked_client_id: string | null
           linked_package_id: string | null
+          original_amount: number | null
           payment_method: string
           receipt_url: string | null
           recurring_interval: string | null
+          supplier_id: string | null
           type: string
           updated_at: string
           user_id: string
@@ -310,15 +593,21 @@ export type Database = {
           amount: number
           category: string
           created_at?: string
+          currency?: string
           date?: string
           description?: string | null
+          exchange_rate_used?: number | null
+          expense_type?: string | null
           id?: string
+          is_reconciled?: boolean
           is_recurring?: boolean
           linked_client_id?: string | null
           linked_package_id?: string | null
+          original_amount?: number | null
           payment_method: string
           receipt_url?: string | null
           recurring_interval?: string | null
+          supplier_id?: string | null
           type: string
           updated_at?: string
           user_id: string
@@ -327,15 +616,21 @@ export type Database = {
           amount?: number
           category?: string
           created_at?: string
+          currency?: string
           date?: string
           description?: string | null
+          exchange_rate_used?: number | null
+          expense_type?: string | null
           id?: string
+          is_reconciled?: boolean
           is_recurring?: boolean
           linked_client_id?: string | null
           linked_package_id?: string | null
+          original_amount?: number | null
           payment_method?: string
           receipt_url?: string | null
           recurring_interval?: string | null
+          supplier_id?: string | null
           type?: string
           updated_at?: string
           user_id?: string
@@ -353,6 +648,13 @@ export type Database = {
             columns: ["linked_package_id"]
             isOneToOne: false
             referencedRelation: "bw_tour_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bw_transactions_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "bw_suppliers"
             referencedColumns: ["id"]
           },
         ]

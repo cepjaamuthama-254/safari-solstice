@@ -101,15 +101,15 @@ const SupabasePackageDetail = () => {
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/40" />
         </div>
-        <div className="relative z-10 text-center text-white px-4 max-w-4xl">
-          <span className="inline-block px-4 py-2 bg-accent text-accent-foreground text-sm font-semibold rounded-full mb-4">
+        <div className="relative z-10 text-center text-white px-4 max-w-3xl">
+          <span className="inline-block px-3 py-1.5 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-3">
             {getCategoryDisplay(packageData.category)}
           </span>
-          <h1 className="text-4xl md:text-6xl font-bold mb-4">{packageData.title}</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 leading-tight">{packageData.title}</h1>
           {packageData.duration && (
-            <p className="text-lg mb-4 opacity-90">{packageData.duration}</p>
+            <p className="text-sm mb-3 opacity-90">{packageData.duration}</p>
           )}
-          <p className="text-xl mb-6">{packageData.description}</p>
+          <p className="text-sm sm:text-base md:text-lg mb-5 line-clamp-3">{packageData.description}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to={`/contact?package=${encodeURIComponent(packageData.title)}`}>
               <Button size="lg" className="bg-accent hover:bg-gold-shimmer text-accent-foreground">
@@ -185,58 +185,44 @@ const SupabasePackageDetail = () => {
               </div>
             </Card>
 
-            {/* What's Included */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="p-6">
-                <h3 className="text-2xl font-bold mb-4 text-primary flex items-center gap-2">
-                  <Check className="h-6 w-6 text-accent" />
-                  What's Included
-                </h3>
-                <ul className="space-y-2">
-                  <li className="flex items-start gap-2">
-                    <Check className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">Professional guide services</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">Accommodation as per itinerary</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">Meals as specified</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">Park entry fees</span>
-                  </li>
-                </ul>
-              </Card>
+            {/* Inclusions & Exclusions */}
+            {(packageData.inclusions?.length > 0 || packageData.exclusions?.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {packageData.inclusions?.length > 0 && (
+                  <Card className="p-6">
+                    <h3 className="text-2xl font-bold mb-4 text-primary flex items-center gap-2">
+                      <Check className="h-6 w-6 text-accent" />
+                      What's Included
+                    </h3>
+                    <ul className="space-y-2">
+                      {packageData.inclusions.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <Check className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
+                          <span className="text-muted-foreground">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                )}
 
-              <Card className="p-6">
-                <h3 className="text-2xl font-bold mb-4 text-destructive flex items-center gap-2">
-                  <X className="h-6 w-6" />
-                  Not Included
-                </h3>
-                <ul className="space-y-2">
-                  <li className="flex items-start gap-2">
-                    <X className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">International flights</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <X className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">Travel insurance</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <X className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">Personal expenses</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <X className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">Tips and gratuities</span>
-                  </li>
-                </ul>
-              </Card>
-            </div>
+                {packageData.exclusions?.length > 0 && (
+                  <Card className="p-6">
+                    <h3 className="text-2xl font-bold mb-4 text-destructive flex items-center gap-2">
+                      <X className="h-6 w-6" />
+                      Not Included
+                    </h3>
+                    <ul className="space-y-2">
+                      {packageData.exclusions.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <X className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                          <span className="text-muted-foreground">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Sidebar */}
