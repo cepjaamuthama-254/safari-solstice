@@ -10,7 +10,47 @@ import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import heroSafari from '@/assets/hero-safari.jpg';
 
+const fallbackTestimonials = [
+              {
+                name: 'Charlie',
+                text: 'Honest and devoted to their customers; I was charged twice at a shop and Dan got into contact with them and made sure I was refunded. Overall very nicely handled, things went smoothly. Nice to have the logistics cared for so we could just sit back and enjoy the beautiful views.',
+                rating: 5,
+              },
+              {
+                name: 'Valdemar Wijkmark',
+                text: 'Dan from Bush & Wine Adventures has been an excellent contact and organizer for our Amboseli Safari trip. The trip went smoothly with reasonable prices. The Safari guide Ian left us satisfied and answered all our questions during the trip.',
+                rating: 5,
+              },
+              {
+                name: "George Ng'ang'a",
+                text: "If you're looking for an authentic Kenyan escape that perfectly blends nature, culture, and comfort, Bush and Wine Adventure is the place to be! From the moment you arrive, you're welcomed with warm hospitality and breathtaking views of the countryside.",
+                rating: 5,
+              },
+              {
+                name: 'Emily Siringi',
+                text: 'It was amazing, loved everything about the place. The service was great and amazing. Dan is the best. He ensured everything was smooth and perfect 👌. Be blessed Dan for making my trip to capetown one to remember ♥️.',
+                rating: 5,
+              },
+              {
+                name: 'James Mwangi',
+                text: 'Bush & Wine Adventures made our family safari unforgettable! The attention to detail, from accommodation to game drives, was exceptional. Our children loved every moment. Already planning our next trip with them!',
+                rating: 5,
+              },
+              {
+                name: 'Sarah Thompson',
+                text: 'Professional service from start to finish. The beach holiday package at Diani was exactly what we needed - pristine beaches, great food, and wonderful hospitality. Thank you for making our anniversary special!',
+                rating: 5,
+              },
+];
+
 const Index = () => {
+  const [testimonials, setTestimonials] = useState(fallbackTestimonials);
+  useEffect(() => {
+    (supabase as any).from('guest_reviews').select('author_name, comment, rating').eq('is_live', true).order('created_at', { ascending: true }).limit(6)
+      .then(({ data }: any) => {
+        if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating })));
+      });
+  }, []);
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [heroVideoUrl, setHeroVideoUrl] = useState<string>('/videos/hero-video.mp4');
@@ -240,38 +280,7 @@ const Index = () => {
             <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">What Our Guests Say</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                name: 'Charlie',
-                text: 'Honest and devoted to their customers; I was charged twice at a shop and Dan got into contact with them and made sure I was refunded. Overall very nicely handled, things went smoothly. Nice to have the logistics cared for so we could just sit back and enjoy the beautiful views.',
-                rating: 5,
-              },
-              {
-                name: 'Valdemar Wijkmark',
-                text: 'Dan from Bush & Wine Adventures has been an excellent contact and organizer for our Amboseli Safari trip. The trip went smoothly with reasonable prices. The Safari guide Ian left us satisfied and answered all our questions during the trip.',
-                rating: 5,
-              },
-              {
-                name: "George Ng'ang'a",
-                text: "If you're looking for an authentic Kenyan escape that perfectly blends nature, culture, and comfort, Bush and Wine Adventure is the place to be! From the moment you arrive, you're welcomed with warm hospitality and breathtaking views of the countryside.",
-                rating: 5,
-              },
-              {
-                name: 'Emily Siringi',
-                text: 'It was amazing, loved everything about the place. The service was great and amazing. Dan is the best. He ensured everything was smooth and perfect 👌. Be blessed Dan for making my trip to capetown one to remember ♥️.',
-                rating: 5,
-              },
-              {
-                name: 'James Mwangi',
-                text: 'Bush & Wine Adventures made our family safari unforgettable! The attention to detail, from accommodation to game drives, was exceptional. Our children loved every moment. Already planning our next trip with them!',
-                rating: 5,
-              },
-              {
-                name: 'Sarah Thompson',
-                text: 'Professional service from start to finish. The beach holiday package at Diani was exactly what we needed - pristine beaches, great food, and wonderful hospitality. Thank you for making our anniversary special!',
-                rating: 5,
-              },
-            ].map((testimonial, idx) => (
+            {testimonials.map((testimonial, idx) => (
               <Card key={idx} className="p-6 animate-fade-in bg-card" style={{ animationDelay: `${idx * 0.1}s` }}>
                 <div className="flex gap-1 mb-4">
                   {Array.from({ length: testimonial.rating }).map((_, i) => (

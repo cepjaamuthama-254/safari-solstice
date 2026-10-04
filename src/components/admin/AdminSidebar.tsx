@@ -7,6 +7,7 @@ import {
   Settings,
   User,
   ImageIcon,
+  Star,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -26,6 +27,7 @@ const menuItems = [
   { title: 'Packages', url: '/admin/packages', icon: Package },
   { title: 'Bookings', url: '/admin/bookings', icon: Calendar },
   { title: 'Contacts', url: '/admin/contacts', icon: MessageSquare },
+  { title: 'Comments', url: '/admin/reviews', icon: Star },
   { title: 'Images', url: '/admin/gallery', icon: ImageIcon },
   { title: 'Site Settings', url: '/admin/settings', icon: Settings },
   { title: 'My Account', url: '/admin/account', icon: User },

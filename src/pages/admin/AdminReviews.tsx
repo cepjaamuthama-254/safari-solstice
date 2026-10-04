@@ -1,0 +1,188 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Star, Copy, Trash2, Radio, Eye, MapPin, Clock, Smartphone } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+const db = supabase as any;
+const MAX_LIVE = 6;
+const REVIEW_URL = 'https://bushwineadventures.co.ke/reviews';
+
+interface Review {
+  id: string; author_name: string; package_name: string | null; comment: string; rating: number;
+  is_live: boolean; is_seed: boolean; country: string | null; city: string | null; device: string | null; created_at: string;
+}
+interface Open { id: string; country: string | null; city: string | null; device: string | null; created_at: string; }
+
+const fmt = (d: string) => new Date(d).toLocaleString('en-GB', { timeZone: 'Africa/Nairobi', dateStyle: 'medium', timeStyle: 'short' });
+const place = (c: string | null, ci: string | null) => [ci, c].filter(Boolean).join(', ') || 'Unknown location';
+
+const AdminReviews = () => {
+  const { toast } = useToast();
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [opens, setOpens] = useState<Open[]>([]);
+  const [filter, setFilter] = useState<'all' | 'live' | 'offline'>('all');
+  const [pending, setPending] = useState<Review | null>(null);
+
+  const load = async () => {
+    const [{ data: r }, { data: o }] = await Promise.all([
+      db.from('guest_reviews').select('*').order('created_at', { ascending: false }),
+      db.from('review_link_opens').select('*').order('created_at', { ascending: false }).limit(200),
+    ]);
+    setReviews(r || []);
+    setOpens(o || []);
+  };
+  useEffect(() => { load(); }, []);
+
+  const live = reviews.filter((r) => r.is_live);
+  const shown = reviews.filter((r) => (filter === 'all' ? true : filter === 'live' ? r.is_live : !r.is_live));
+  const avg = useMemo(() => (reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : '–'), [reviews]);
+  const newCount = reviews.filter((r) => !r.is_seed).length;
+
+  const setLive = async (id: string, value: boolean) => {
+    const { error } = await db.from('guest_reviews').update({ is_live: value }).eq('id', id);
+    if (error) throw error;
+  };
+
+  const deploy = async (r: Review) => {
+    if (live.length >= MAX_LIVE) { setPending(r); return; }
+    try { await setLive(r.id, true); toast({ title: 'Now live on homepage' }); load(); }
+    catch { toast({ title: 'Failed to update', variant: 'destructive' }); }
+  };
+
+  const replace = async (oldId: string) => {
+    if (!pending) return;
+    try {
+      await setLive(oldId, false);
+      await setLive(pending.id, true);
+      toast({ title: 'Replaced — homepage updated' });
+      setPending(null); load();
+    } catch { toast({ title: 'Failed to update', variant: 'destructive' }); }
+  };
+
+  const takeDown = async (r: Review) => {
+    try { await setLive(r.id, false); toast({ title: 'Removed from homepage' }); load(); }
+    catch { toast({ title: 'Failed to update', variant: 'destructive' }); }
+  };
+
+  const remove = async (r: Review) => {
+    if (!confirm(`Delete review from ${r.author_name}?`)) return;
+    await db.from('guest_reviews').delete().eq('id', r.id);
+    load();
+  };
+
+  const copy = () => { navigator.clipboard.writeText(REVIEW_URL); toast({ title: 'Link copied' }); };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold">Comments</h1>
+        <p className="text-muted-foreground">Guest reviews. Up to {MAX_LIVE} can be live on the homepage.</p>
+      </div>
+
+      <Card className="p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+        <div>
+          <p className="text-sm text-muted-foreground">Send this link to your guests</p>
+          <p className="font-mono font-medium break-all">{REVIEW_URL}</p>
+        </div>
+        <Button onClick={copy}><Copy className="h-4 w-4 mr-2" />Copy Link</Button>
+      </Card>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: 'Link opens', value: opens.length, icon: Eye },
+          { label: 'New reviews', value: newCount, icon: Star },
+          { label: 'Live on homepage', value: `${live.length}/${MAX_LIVE}`, icon: Radio },
+          { label: 'Average rating', value: avg, icon: Star },
+        ].map((s) => (
+          <Card key={s.label} className="p-4">
+            <div className="flex items-center gap-2 text-muted-foreground text-sm"><s.icon className="h-4 w-4" />{s.label}</div>
+            <p className="text-2xl font-bold mt-1">{s.value}</p>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <Tabs value={filter} onValueChange={(v) => setFilter(v as any)}>
+            <TabsList>
+              <TabsTrigger value="all">All ({reviews.length})</TabsTrigger>
+              <TabsTrigger value="live">Live ({live.length})</TabsTrigger>
+              <TabsTrigger value="offline">Not live ({reviews.length - live.length})</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {shown.length === 0 && <p className="text-muted-foreground py-8 text-center">No reviews here yet.</p>}
+          {shown.map((r) => (
+            <Card key={r.id} className={`p-5 border-l-4 ${r.is_live ? 'border-l-primary' : 'border-l-muted'}`}>
+              <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+                <div>
+                  <p className="font-semibold">{r.author_name}</p>
+                  {r.package_name && <p className="text-sm text-muted-foreground">{r.package_name}</p>}
+                </div>
+                <div className="flex gap-2">
+                  {r.is_seed && <Badge variant="outline">Original</Badge>}
+                  {r.is_live ? <Badge><Radio className="h-3 w-3 mr-1" />LIVE</Badge> : <Badge variant="secondary">Not live</Badge>}
+                </div>
+              </div>
+              <div className="flex gap-0.5 mb-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className={`h-4 w-4 ${i < r.rating ? 'fill-accent text-accent' : 'text-muted-foreground'}`} />
+                ))}
+              </div>
+              <p className="text-foreground/80 italic mb-3">"{r.comment}"</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mb-4">
+                <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{fmt(r.created_at)}</span>
+                {!r.is_seed && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{place(r.country, r.city)}</span>}
+                {r.device && <span className="flex items-center gap-1"><Smartphone className="h-3 w-3" />{r.device}</span>}
+              </div>
+              <div className="flex gap-2">
+                {r.is_live ? (
+                  <Button size="sm" variant="outline" onClick={() => takeDown(r)}>Take off homepage</Button>
+                ) : (
+                  <Button size="sm" onClick={() => deploy(r)}><Radio className="h-4 w-4 mr-1" />Deploy to Live</Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4" /></Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        <Card className="p-5 h-fit">
+          <h2 className="font-semibold mb-3 flex items-center gap-2"><Eye className="h-4 w-4" />Recent link opens</h2>
+          {opens.length === 0 && <p className="text-sm text-muted-foreground">No one has opened the link yet.</p>}
+          <ul className="space-y-3 max-h-[600px] overflow-auto">
+            {opens.slice(0, 50).map((o) => (
+              <li key={o.id} className="text-sm border-b border-border pb-2">
+                <p className="font-medium flex items-center gap-1"><MapPin className="h-3 w-3" />{place(o.country, o.city)}</p>
+                <p className="text-xs text-muted-foreground">{fmt(o.created_at)} · {o.device}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <Dialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Which review should it replace?</DialogTitle>
+            <DialogDescription>The homepage shows {MAX_LIVE} reviews. Pick one to swap out for {pending?.author_name}'s.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 max-h-[60vh] overflow-auto">
+            {live.map((l) => (
+              <button key={l.id} onClick={() => replace(l.id)} className="w-full text-left p-3 rounded-md border border-border hover:bg-muted transition-colors">
+                <p className="font-medium">{l.author_name}</p>
+                <p className="text-sm text-muted-foreground line-clamp-2">{l.comment}</p>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default AdminReviews;
