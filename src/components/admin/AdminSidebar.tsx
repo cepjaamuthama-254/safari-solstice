@@ -7,6 +7,7 @@ import {
   Settings,
   User,
   ImageIcon,
+  Star,
 } from 'lucide-react';
 import {
   Sidebar,
