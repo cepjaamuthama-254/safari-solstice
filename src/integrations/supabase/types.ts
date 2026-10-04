@@ -821,6 +821,51 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_reviews: {
+        Row: {
+          author_name: string
+          city: string | null
+          comment: string
+          country: string | null
+          created_at: string
+          device: string | null
+          id: string
+          is_live: boolean
+          is_seed: boolean
+          package_name: string | null
+          rating: number
+          updated_at: string
+        }
+        Insert: {
+          author_name: string
+          city?: string | null
+          comment: string
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          is_live?: boolean
+          is_seed?: boolean
+          package_name?: string | null
+          rating?: number
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string
+          city?: string | null
+          comment?: string
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          is_live?: boolean
+          is_seed?: boolean
+          package_name?: string | null
+          rating?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -848,6 +893,33 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      review_link_opens: {
+        Row: {
+          city: string | null
+          country: string | null
+          created_at: string
+          device: string | null
+          id: string
+          referrer: string | null
+        }
+        Insert: {
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          referrer?: string | null
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          referrer?: string | null
         }
         Relationships: []
       }
