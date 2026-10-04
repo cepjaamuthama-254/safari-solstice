@@ -29,6 +29,8 @@ import AdminBookings from "./pages/admin/AdminBookings";
 import AdminSiteSettings from "./pages/admin/AdminSiteSettings";
 import AdminGallery from "./pages/admin/AdminGallery";
 import AdminContacts from "./pages/admin/AdminContacts";
+import AdminReviews from "./pages/admin/AdminReviews";
+import Reviews from "./pages/Reviews";
 import ImageBackgroundRemover from "./components/ImageBackgroundRemover";
 
 function ScrollToTop() {
@@ -63,6 +65,7 @@ const App = () => (
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="gallery" element={<AdminGallery />} />
                 <Route path="contacts" element={<AdminContacts />} />
+                <Route path="reviews" element={<AdminReviews />} />
                 <Route path="settings" element={<AdminSiteSettings />} />
                 <Route path="account" element={<div className="text-center py-12">My Account (Coming Soon)</div>} />
                 <Route path="account" element={<div className="text-center py-12">My Account (Coming Soon)</div>} />
@@ -83,6 +86,7 @@ const App = () => (
                       <Route path="/package/:id" element={<SupabasePackageDetail />} />
                       <Route path="/gallery" element={<Gallery />} />
                       <Route path="/contact" element={<Contact />} />
+                      <Route path="/reviews" element={<Reviews />} />
                       <Route path="/tools/remove-bg" element={<ImageBackgroundRemover />} />
                       <Route path="/500" element={<ServerError />} />
                       <Route path="*" element={<NotFound />} />
