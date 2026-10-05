@@ -130,6 +130,22 @@ All colors MUST be HSL.
   .btn-accent {
     @apply bg-gradient-to-r from-accent to-gold-shimmer text-accent-foreground;
   }
+
+  /* Partner logo strip: drifts left to right, pauses on hover */
+  .partner-marquee {
+    animation: marquee-right 45s linear infinite;
+    will-change: transform;
+  }
+
+  .partner-marquee:hover {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-marquee {
+    animation: none;
+  }
 }
 
 @keyframes float {
