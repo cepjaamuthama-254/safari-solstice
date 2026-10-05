@@ -9,6 +9,25 @@ import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabas
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import heroSafari from '@/assets/hero-safari.jpg';
+import kenyaTourismBoard from '@/assets/partners/kenya-tourism-board.png';
+import magicalKenya from '@/assets/partners/magical-kenya.png';
+import katoBonded from '@/assets/partners/kato-bonded.png';
+import ustoa from '@/assets/partners/ustoa.png';
+import tripadvisor from '@/assets/partners/tripadvisor.png';
+import tra from '@/assets/partners/tra.png';
+import safariBookings from '@/assets/partners/safari-bookings.png';
+import agpo from '@/assets/partners/agpo.png';
+
+const partners = [
+  { name: 'Kenya Tourism Board', logo: kenyaTourismBoard },
+  { name: 'Magical Kenya', logo: magicalKenya },
+  { name: 'Kenya Association of Tour Operators (KATO)', logo: katoBonded },
+  { name: 'United States Tour Operators Association (USTOA)', logo: ustoa },
+  { name: 'Tripadvisor', logo: tripadvisor },
+  { name: 'Tourism Regulatory Authority', logo: tra },
+  { name: 'SafariBookings', logo: safariBookings },
+  { name: 'Access to Government Procurement Opportunities (AGPO)', logo: agpo },
+];
 
 const fallbackTestimonials = [
               {
@@ -292,6 +311,38 @@ const Index = () => {
               </Card>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Partners */}
+      <section className="py-16 bg-background overflow-hidden">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">Our Partners</h2>
+          </div>
+        </div>
+        <div className="relative">
+          <div className="flex w-max partner-marquee">
+            {[...partners, ...partners].map((p, idx) => {
+              const isDuplicate = idx >= partners.length;
+              return (
+                <div
+                  key={`${p.name}-${idx}`}
+                  aria-hidden={isDuplicate || undefined}
+                  className="shrink-0 mx-5 flex items-center justify-center h-24 px-8 rounded-xl bg-sand-light border border-border"
+                >
+                  <img
+                    src={p.logo}
+                    alt={isDuplicate ? '' : p.name}
+                    loading="lazy"
+                    className="max-h-14 w-auto object-contain"
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-background to-transparent" />
         </div>
       </section>
 
