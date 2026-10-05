@@ -314,6 +314,38 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Partners */}
+      <section className="py-16 bg-background overflow-hidden">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">Our Partners</h2>
+          </div>
+        </div>
+        <div className="relative">
+          <div className="flex w-max partner-marquee">
+            {[...partners, ...partners].map((p, idx) => {
+              const isDuplicate = idx >= partners.length;
+              return (
+                <div
+                  key={`${p.name}-${idx}`}
+                  aria-hidden={isDuplicate || undefined}
+                  className="shrink-0 mx-5 flex items-center justify-center h-24 px-8 rounded-xl bg-sand-light border border-border"
+                >
+                  <img
+                    src={p.logo}
+                    alt={isDuplicate ? '' : p.name}
+                    loading="lazy"
+                    className="max-h-14 w-auto object-contain"
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-background to-transparent" />
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="py-20 bg-primary text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 hero-pattern" />
