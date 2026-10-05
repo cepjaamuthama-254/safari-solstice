@@ -9,6 +9,25 @@ import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabas
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import heroSafari from '@/assets/hero-safari.jpg';
+import kenyaTourismBoard from '@/assets/partners/kenya-tourism-board.png.asset.json';
+import magicalKenya from '@/assets/partners/magical-kenya.png.asset.json';
+import katoBonded from '@/assets/partners/kato-bonded.png.asset.json';
+import ustoa from '@/assets/partners/ustoa.png.asset.json';
+import tripadvisor from '@/assets/partners/tripadvisor.png.asset.json';
+import tra from '@/assets/partners/tra.png.asset.json';
+import safariBookings from '@/assets/partners/safari-bookings.png.asset.json';
+import agpo from '@/assets/partners/agpo.png.asset.json';
+
+const partners = [
+  { name: 'Kenya Tourism Board', logo: kenyaTourismBoard.url },
+  { name: 'Magical Kenya', logo: magicalKenya.url },
+  { name: 'Kenya Association of Tour Operators (KATO)', logo: katoBonded.url },
+  { name: 'United States Tour Operators Association (USTOA)', logo: ustoa.url },
+  { name: 'Tripadvisor', logo: tripadvisor.url },
+  { name: 'Tourism Regulatory Authority', logo: tra.url },
+  { name: 'SafariBookings', logo: safariBookings.url },
+  { name: 'Access to Government Procurement Opportunities (AGPO)', logo: agpo.url },
+];
 
 const fallbackTestimonials = [
               {
