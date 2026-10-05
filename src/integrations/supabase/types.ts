@@ -829,11 +829,13 @@ export type Database = {
           country: string | null
           created_at: string
           device: string | null
+          external_id: string | null
           id: string
           is_live: boolean
           is_seed: boolean
           package_name: string | null
           rating: number
+          source: string
           updated_at: string
         }
         Insert: {
@@ -843,11 +845,13 @@ export type Database = {
           country?: string | null
           created_at?: string
           device?: string | null
+          external_id?: string | null
           id?: string
           is_live?: boolean
           is_seed?: boolean
           package_name?: string | null
           rating?: number
+          source?: string
           updated_at?: string
         }
         Update: {
@@ -857,11 +861,13 @@ export type Database = {
           country?: string | null
           created_at?: string
           device?: string | null
+          external_id?: string | null
           id?: string
           is_live?: boolean
           is_seed?: boolean
           package_name?: string | null
           rating?: number
+          source?: string
           updated_at?: string
         }
         Relationships: []
