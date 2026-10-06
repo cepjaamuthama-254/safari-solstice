@@ -13,7 +13,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { packages as staticPackages } from '@/data/packages';
 import { getVisitorInfo } from '@/lib/visitorInfo';
 import { useToast } from '@/hooks/use-toast';
-import { reviewCountries, countryFlag } from '@/lib/reviewMetadata';
+import { reviewCountries } from '@/lib/reviewMetadata';
+import { CountryLabel } from '@/components/ReviewMetadata';
 
 const db = supabase as any;
 
@@ -143,7 +144,7 @@ const Reviews = () => {
                         <SelectTrigger id="review-country" className="h-12 rounded-xl"><SelectValue placeholder="Select your country" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="none">Prefer not to say</SelectItem>
-                          {reviewCountries.map((c) => <SelectItem key={c.code} value={c.code}>{countryFlag(c.code)} {c.code} — {c.name}</SelectItem>)}
+                          {reviewCountries.map((c) => <SelectItem key={c.code} value={c.code}><CountryLabel code={c.code} /> <span className="sr-only">{c.name}</span></SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>

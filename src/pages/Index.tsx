@@ -18,6 +18,7 @@ import tra from '@/assets/partners/tra.png';
 import safariBookings from '@/assets/partners/safari-bookings.png';
 import agpo from '@/assets/partners/agpo.png';
 import { reviewCountryLabel, visitLabel } from '@/lib/reviewMetadata';
+import ReviewMetadata from '@/components/ReviewMetadata';
 
 const partners = [
   { name: 'Kenya Tourism Board', logo: kenyaTourismBoard },
@@ -312,7 +313,7 @@ const Index = () => {
                 <p className="text-foreground/80 mb-4 italic">"{testimonial.text}"</p>
                 <p className="font-semibold text-foreground">— {testimonial.name}</p>
                 {(reviewCountryLabel(testimonial.country_code, testimonial.country) || visitLabel(testimonial.visited_on)) && (
-                  <p className="text-sm text-muted-foreground mt-2">{[reviewCountryLabel(testimonial.country_code, testimonial.country), visitLabel(testimonial.visited_on)].filter(Boolean).join(' · ')}</p>
+                  <ReviewMetadata code={testimonial.country_code} country={testimonial.country} visitedOn={testimonial.visited_on} />
                 )}
               </Card>
             ))}
