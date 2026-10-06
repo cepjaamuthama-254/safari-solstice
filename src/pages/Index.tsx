@@ -340,9 +340,6 @@ const Index = () => {
                 </div>
                 <p className="text-foreground/80 mb-4 italic">"{testimonial.text}"</p>
                 <p className="font-semibold text-foreground">— {testimonial.name}</p>
-                {(reviewCountryLabel(testimonial.country_code, testimonial.country) || visitLabel(testimonial.visited_on)) && (
-                  <ReviewMetadata code={testimonial.country_code} country={testimonial.country} visitedOn={testimonial.visited_on} />
-                )}
               </Card>
             ))}
           </div>
