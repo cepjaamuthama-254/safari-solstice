@@ -827,6 +827,7 @@ export type Database = {
           city: string | null
           comment: string
           country: string | null
+          country_code: string | null
           created_at: string
           device: string | null
           external_id: string | null
@@ -837,12 +838,14 @@ export type Database = {
           rating: number
           source: string
           updated_at: string
+          visited_on: string | null
         }
         Insert: {
           author_name: string
           city?: string | null
           comment: string
           country?: string | null
+          country_code?: string | null
           created_at?: string
           device?: string | null
           external_id?: string | null
@@ -853,12 +856,14 @@ export type Database = {
           rating?: number
           source?: string
           updated_at?: string
+          visited_on?: string | null
         }
         Update: {
           author_name?: string
           city?: string | null
           comment?: string
           country?: string | null
+          country_code?: string | null
           created_at?: string
           device?: string | null
           external_id?: string | null
@@ -869,6 +874,7 @@ export type Database = {
           rating?: number
           source?: string
           updated_at?: string
+          visited_on?: string | null
         }
         Relationships: []
       }

@@ -1,0 +1,3 @@
+ALTER TABLE public.guest_reviews ADD COLUMN visited_on date, ADD COLUMN country_code text;
+COMMENT ON COLUMN public.guest_reviews.visited_on IS 'Optional guest-supplied visit month, stored as the first day of the month. Never inferred from review publication time.';
+COMMENT ON COLUMN public.guest_reviews.country_code IS 'Optional guest-selected ISO 3166-1 alpha-2 country code; separate from analytics location.';
