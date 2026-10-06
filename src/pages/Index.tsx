@@ -87,9 +87,9 @@ const fallbackTestimonials: Testimonial[] = [
 const Index = () => {
   const [testimonials, setTestimonials] = useState(fallbackTestimonials);
   useEffect(() => {
-    (supabase as any).from('guest_reviews').select('author_name, comment, rating, country_code, country, visited_on').eq('is_live', true).order('created_at', { ascending: true }).limit(6)
+    (supabase as any).from('guest_reviews').select('author_name, comment, rating, package_name, country_code, country, visited_on').eq('is_live', true).order('created_at', { ascending: true }).limit(6)
       .then(({ data }: any) => {
-        if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating, country_code: r.country_code, country: r.country, visited_on: r.visited_on })));
+        if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating, package_name: r.package_name, country_code: r.country_code, country: r.country, visited_on: r.visited_on })));
       });
   }, []);
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
