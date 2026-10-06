@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, Copy, Trash2, Radio, Eye, MapPin, Clock, Smartphone } from 'lucide-react';
+import { Star, Copy, Trash2, Radio, Eye, MapPin, Clock, Smartphone, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +14,7 @@ const REVIEW_URL = 'https://bushwineadventures.co.ke/reviews';
 
 interface Review {
   id: string; author_name: string; package_name: string | null; comment: string; rating: number;
-  is_live: boolean; is_seed: boolean; country: string | null; city: string | null; device: string | null; created_at: string;
+  is_live: boolean; is_seed: boolean; source?: string; country: string | null; city: string | null; device: string | null; created_at: string;
 }
 interface Open { id: string; country: string | null; city: string | null; device: string | null; created_at: string; }
 
@@ -26,6 +26,7 @@ const AdminReviews = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [opens, setOpens] = useState<Open[]>([]);
   const [filter, setFilter] = useState<'all' | 'live' | 'offline'>('all');
+  const [syncing, setSyncing] = useState(false);
   const [pending, setPending] = useState<Review | null>(null);
 
   const load = async () => {
@@ -75,6 +76,21 @@ const AdminReviews = () => {
     load();
   };
 
+  const syncGoogle = async () => {
+    setSyncing(true);
+    const { data, error } = await supabase.functions.invoke('sync-google-reviews');
+    setSyncing(false);
+    if (error || data?.error) {
+      let d = data?.error || error?.message;
+      try { d = await (error as any).context.text(); } catch {}
+      console.error('sync failed', d);
+      toast({ title: 'Could not fetch Google reviews', variant: 'destructive' });
+      return;
+    }
+    toast({ title: data.imported ? `${data.imported} new Google review(s) added` : 'No new Google reviews' });
+    load();
+  };
+
   const copy = () => { navigator.clipboard.writeText(REVIEW_URL); toast({ title: 'Link copied' }); };
 
   return (
@@ -89,7 +105,10 @@ const AdminReviews = () => {
           <p className="text-sm text-muted-foreground">Send this link to your guests</p>
           <p className="font-mono font-medium break-all">{REVIEW_URL}</p>
         </div>
-        <Button onClick={copy}><Copy className="h-4 w-4 mr-2" />Copy Link</Button>
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" onClick={syncGoogle} disabled={syncing}><RefreshCw className={`h-4 w-4 mr-2 ${syncing ? 'animate-spin' : ''}`} />{syncing ? 'Fetching…' : 'Sync Google Reviews'}</Button>
+          <Button onClick={copy}><Copy className="h-4 w-4 mr-2" />Copy Link</Button>
+        </div>
       </Card>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -124,6 +143,7 @@ const AdminReviews = () => {
                   {r.package_name && <p className="text-sm text-muted-foreground">{r.package_name}</p>}
                 </div>
                 <div className="flex gap-2">
+                  {r.source === 'google' && <Badge variant="outline">Google</Badge>}
                   {r.is_seed && <Badge variant="outline">Original</Badge>}
                   {r.is_live ? <Badge><Radio className="h-3 w-3 mr-1" />LIVE</Badge> : <Badge variant="secondary">Not live</Badge>}
                 </div>
@@ -136,7 +156,7 @@ const AdminReviews = () => {
               <p className="text-foreground/80 italic mb-3">"{r.comment}"</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mb-4">
                 <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{fmt(r.created_at)}</span>
-                {!r.is_seed && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{place(r.country, r.city)}</span>}
+                {!r.is_seed && r.source !== 'google' && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{place(r.country, r.city)}</span>}
                 {r.device && <span className="flex items-center gap-1"><Smartphone className="h-3 w-3" />{r.device}</span>}
               </div>
               <div className="flex gap-2">
