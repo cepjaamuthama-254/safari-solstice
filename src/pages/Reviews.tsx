@@ -13,6 +13,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { packages as staticPackages } from '@/data/packages';
 import { getVisitorInfo } from '@/lib/visitorInfo';
 import { useToast } from '@/hooks/use-toast';
+import { reviewCountries } from '@/lib/reviewMetadata';
+import { CountryLabel } from '@/components/ReviewMetadata';
 
 const db = supabase as any;
 
@@ -21,6 +23,8 @@ const schema = z.object({
   package_name: z.string().trim().max(200).optional(),
   comment: z.string().trim().min(5, 'Please write a few words').max(2000),
   rating: z.number().int().min(1, 'Please choose a star rating').max(5),
+  visited_on: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-01$/).optional(),
+  country_code: z.string().refine((code) => reviewCountries.some((c) => c.code === code)).optional(),
 });
 
 const SCALE = [
@@ -41,6 +45,8 @@ const Reviews = () => {
   const [hover, setHover] = useState(0);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [visitedMonth, setVisitedMonth] = useState('');
+  const [countryCode, setCountryCode] = useState('');
 
   useEffect(() => {
     if (!sessionStorage.getItem('review_open_logged')) {
@@ -58,7 +64,8 @@ const Reviews = () => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse({ author_name: name, package_name: pkg || undefined, comment, rating });
+    const parsed = schema.safeParse({ author_name: name, package_name: pkg || undefined, comment, rating,
+      visited_on: visitedMonth ? `${visitedMonth}-01` : undefined, country_code: countryCode || undefined });
     if (!parsed.success) {
       toast({ title: parsed.error.errors[0].message, variant: 'destructive' });
       return;
@@ -121,6 +128,23 @@ const Reviews = () => {
                         <SelectContent>
                           {pkgOptions.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                           <SelectItem value="Custom / Other Trip">Custom / Other Trip</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="visited-month">When did you visit? <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                      <Input id="visited-month" type="month" className="h-12 rounded-xl" value={visitedMonth} onChange={(e) => setVisitedMonth(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="review-country">Your Country <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                      <Select value={countryCode || 'none'} onValueChange={(value) => setCountryCode(value === 'none' ? '' : value)}>
+                        <SelectTrigger id="review-country" className="h-12 rounded-xl"><SelectValue placeholder="Select your country" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Prefer not to say</SelectItem>
+                          {reviewCountries.map((c) => <SelectItem key={c.code} value={c.code}><CountryLabel code={c.code} /> <span className="sr-only">{c.name}</span></SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>

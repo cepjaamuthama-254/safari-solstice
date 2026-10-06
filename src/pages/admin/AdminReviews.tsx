@@ -7,6 +7,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { reviewCountryLabel, visitLabel } from '@/lib/reviewMetadata';
+import ReviewMetadata from '@/components/ReviewMetadata';
 
 const db = supabase as any;
 const MAX_LIVE = 6;
@@ -15,6 +17,7 @@ const REVIEW_URL = 'https://bushwineadventures.co.ke/reviews';
 interface Review {
   id: string; author_name: string; package_name: string | null; comment: string; rating: number;
   is_live: boolean; is_seed: boolean; source?: string; country: string | null; city: string | null; device: string | null; created_at: string;
+  country_code?: string | null; visited_on?: string | null;
 }
 interface Open { id: string; country: string | null; city: string | null; device: string | null; created_at: string; }
 
@@ -154,6 +157,9 @@ const AdminReviews = () => {
                 ))}
               </div>
               <p className="text-foreground/80 italic mb-3">"{r.comment}"</p>
+              {(reviewCountryLabel(r.country_code, r.country) || visitLabel(r.visited_on)) && (
+                <ReviewMetadata code={r.country_code} country={r.country} visitedOn={r.visited_on} />
+              )}
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mb-4">
                 <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{fmt(r.created_at)}</span>
                 {!r.is_seed && r.source !== 'google' && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{place(r.country, r.city)}</span>}
