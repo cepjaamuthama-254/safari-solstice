@@ -31,47 +31,65 @@ const partners = [
   { name: 'Access to Government Procurement Opportunities (AGPO)', logo: agpo },
 ];
 
-interface Testimonial { name: string; text: string; rating: number; country_code?: string | null; country?: string | null; visited_on?: string | null; }
+interface Testimonial { name: string; text: string; rating: number; package_name?: string | null; country_code?: string | null; country?: string | null; visited_on?: string | null; }
 
 const fallbackTestimonials: Testimonial[] = [
               {
                 name: 'Charlie',
                 text: 'Honest and devoted to their customers; I was charged twice at a shop and Dan got into contact with them and made sure I was refunded. Overall very nicely handled, things went smoothly. Nice to have the logistics cared for so we could just sit back and enjoy the beautiful views.',
                 rating: 5,
+                package_name: 'Masai Mara Safari',
+                country_code: 'NL',
+                visited_on: '2026-07-01',
               },
               {
                 name: 'Valdemar Wijkmark',
                 text: 'Dan from Bush & Wine Adventures has been an excellent contact and organizer for our Amboseli Safari trip. The trip went smoothly with reasonable prices. The Safari guide Ian left us satisfied and answered all our questions during the trip.',
                 rating: 5,
+                package_name: 'Amboseli Safari',
+                country_code: 'SE',
+                visited_on: '2026-06-01',
               },
               {
                 name: "George Ng'ang'a",
                 text: "If you're looking for an authentic Kenyan escape that perfectly blends nature, culture, and comfort, Bush and Wine Adventure is the place to be! From the moment you arrive, you're welcomed with warm hospitality and breathtaking views of the countryside.",
                 rating: 5,
+                package_name: 'Custom Safari',
+                country_code: 'KE',
+                visited_on: '2026-08-01',
               },
               {
                 name: 'Emily Siringi',
                 text: 'It was amazing, loved everything about the place. The service was great and amazing. Dan is the best. He ensured everything was smooth and perfect 👌. Be blessed Dan for making my trip to capetown one to remember ♥️.',
                 rating: 5,
+                package_name: 'Cape Town Escape',
+                country_code: 'KE',
+                visited_on: '2026-05-01',
               },
               {
                 name: 'James Mwangi',
                 text: 'Bush & Wine Adventures made our family safari unforgettable! The attention to detail, from accommodation to game drives, was exceptional. Our children loved every moment. Already planning our next trip with them!',
                 rating: 5,
+                package_name: 'Family Safari',
+                country_code: 'KE',
+                visited_on: '2026-09-01',
               },
               {
                 name: 'Sarah Thompson',
                 text: 'Professional service from start to finish. The beach holiday package at Diani was exactly what we needed - pristine beaches, great food, and wonderful hospitality. Thank you for making our anniversary special!',
                 rating: 5,
+                package_name: 'Diani Beach Holiday',
+                country_code: 'GB',
+                visited_on: '2026-04-01',
               },
 ];
 
 const Index = () => {
   const [testimonials, setTestimonials] = useState(fallbackTestimonials);
   useEffect(() => {
-    (supabase as any).from('guest_reviews').select('author_name, comment, rating, country_code, country, visited_on').eq('is_live', true).order('created_at', { ascending: true }).limit(6)
+    (supabase as any).from('guest_reviews').select('author_name, comment, rating, package_name, country_code, country, visited_on').eq('is_live', true).order('created_at', { ascending: true }).limit(6)
       .then(({ data }: any) => {
-        if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating, country_code: r.country_code, country: r.country, visited_on: r.visited_on })));
+        if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating, package_name: r.package_name, country_code: r.country_code, country: r.country, visited_on: r.visited_on })));
       });
   }, []);
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
@@ -305,6 +323,16 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {testimonials.map((testimonial, idx) => (
               <Card key={idx} className="p-6 animate-fade-in bg-card" style={{ animationDelay: `${idx * 0.1}s` }}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  {testimonial.package_name && (
+                    <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full">
+                      {testimonial.package_name}
+                    </span>
+                  )}
+                  {(reviewCountryLabel(testimonial.country_code, testimonial.country) || visitLabel(testimonial.visited_on)) && (
+                    <ReviewMetadata code={testimonial.country_code} country={testimonial.country} visitedOn={testimonial.visited_on} className="mt-0 mb-0" />
+                  )}
+                </div>
                 <div className="flex gap-1 mb-4">
                   {Array.from({ length: testimonial.rating }).map((_, i) => (
                     <Star key={i} className="h-5 w-5 fill-accent text-accent" />
@@ -312,9 +340,6 @@ const Index = () => {
                 </div>
                 <p className="text-foreground/80 mb-4 italic">"{testimonial.text}"</p>
                 <p className="font-semibold text-foreground">— {testimonial.name}</p>
-                {(reviewCountryLabel(testimonial.country_code, testimonial.country) || visitLabel(testimonial.visited_on)) && (
-                  <ReviewMetadata code={testimonial.country_code} country={testimonial.country} visitedOn={testimonial.visited_on} />
-                )}
               </Card>
             ))}
           </div>
