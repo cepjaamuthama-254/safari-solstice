@@ -17,6 +17,7 @@ import tripadvisor from '@/assets/partners/tripadvisor.png';
 import tra from '@/assets/partners/tra.png';
 import safariBookings from '@/assets/partners/safari-bookings.png';
 import agpo from '@/assets/partners/agpo.png';
+import { reviewCountryLabel, visitLabel } from '@/lib/reviewMetadata';
 
 const partners = [
   { name: 'Kenya Tourism Board', logo: kenyaTourismBoard },
@@ -29,7 +30,9 @@ const partners = [
   { name: 'Access to Government Procurement Opportunities (AGPO)', logo: agpo },
 ];
 
-const fallbackTestimonials = [
+interface Testimonial { name: string; text: string; rating: number; country_code?: string | null; country?: string | null; visited_on?: string | null; }
+
+const fallbackTestimonials: Testimonial[] = [
               {
                 name: 'Charlie',
                 text: 'Honest and devoted to their customers; I was charged twice at a shop and Dan got into contact with them and made sure I was refunded. Overall very nicely handled, things went smoothly. Nice to have the logistics cared for so we could just sit back and enjoy the beautiful views.',
@@ -65,9 +68,9 @@ const fallbackTestimonials = [
 const Index = () => {
   const [testimonials, setTestimonials] = useState(fallbackTestimonials);
   useEffect(() => {
-    (supabase as any).from('guest_reviews').select('author_name, comment, rating').eq('is_live', true).order('created_at', { ascending: true }).limit(6)
+    (supabase as any).from('guest_reviews').select('author_name, comment, rating, country_code, country, visited_on').eq('is_live', true).order('created_at', { ascending: true }).limit(6)
       .then(({ data }: any) => {
-        if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating })));
+        if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating, country_code: r.country_code, country: r.country, visited_on: r.visited_on })));
       });
   }, []);
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
@@ -308,6 +311,9 @@ const Index = () => {
                 </div>
                 <p className="text-foreground/80 mb-4 italic">"{testimonial.text}"</p>
                 <p className="font-semibold text-foreground">— {testimonial.name}</p>
+                {(reviewCountryLabel(testimonial.country_code, testimonial.country) || visitLabel(testimonial.visited_on)) && (
+                  <p className="text-sm text-muted-foreground mt-2">{[reviewCountryLabel(testimonial.country_code, testimonial.country), visitLabel(testimonial.visited_on)].filter(Boolean).join(' · ')}</p>
+                )}
               </Card>
             ))}
           </div>
