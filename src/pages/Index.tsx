@@ -31,7 +31,7 @@ const partners = [
   { name: 'Access to Government Procurement Opportunities (AGPO)', logo: agpo },
 ];
 
-interface Testimonial { name: string; text: string; rating: number; country_code?: string | null; country?: string | null; visited_on?: string | null; }
+interface Testimonial { name: string; text: string; rating: number; package_name?: string | null; country_code?: string | null; country?: string | null; visited_on?: string | null; }
 
 const fallbackTestimonials: Testimonial[] = [
               {
