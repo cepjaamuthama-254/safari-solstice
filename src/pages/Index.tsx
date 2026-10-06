@@ -323,11 +323,16 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {testimonials.map((testimonial, idx) => (
               <Card key={idx} className="p-6 animate-fade-in bg-card" style={{ animationDelay: `${idx * 0.1}s` }}>
-                {testimonial.package_name && (
-                  <span className="inline-block px-3 py-1 mb-3 bg-primary/10 text-primary text-xs font-semibold rounded-full">
-                    {testimonial.package_name}
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  {testimonial.package_name && (
+                    <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full">
+                      {testimonial.package_name}
+                    </span>
+                  )}
+                  {(reviewCountryLabel(testimonial.country_code, testimonial.country) || visitLabel(testimonial.visited_on)) && (
+                    <ReviewMetadata code={testimonial.country_code} country={testimonial.country} visitedOn={testimonial.visited_on} className="mt-0 mb-0" />
+                  )}
+                </div>
                 <div className="flex gap-1 mb-4">
                   {Array.from({ length: testimonial.rating }).map((_, i) => (
                     <Star key={i} className="h-5 w-5 fill-accent text-accent" />
