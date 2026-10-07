@@ -1,0 +1,6 @@
+UPDATE public.guest_reviews SET package_name = 'Masai Mara Safari', country_code = 'NL', visited_on = '2026-07-01' WHERE is_seed = true AND author_name = 'Charlie';
+UPDATE public.guest_reviews SET package_name = 'Amboseli Safari', country_code = 'SE', visited_on = '2026-06-01' WHERE is_seed = true AND author_name = 'Valdemar Wijkmark';
+UPDATE public.guest_reviews SET package_name = 'Custom Safari', country_code = 'KE', visited_on = '2026-08-01' WHERE is_seed = true AND author_name = 'George Ng''ang''a';
+UPDATE public.guest_reviews SET package_name = 'Cape Town Escape', country_code = 'KE', visited_on = '2026-05-01' WHERE is_seed = true AND author_name = 'Emily Siringi';
+UPDATE public.guest_reviews SET package_name = 'Family Safari', country_code = 'KE', visited_on = '2026-09-01' WHERE is_seed = true AND author_name = 'James Mwangi';
+UPDATE public.guest_reviews SET package_name = 'Diani Beach Holiday', country_code = 'GB', visited_on = '2026-04-01' WHERE is_seed = true AND author_name = 'Sarah Thompson';
