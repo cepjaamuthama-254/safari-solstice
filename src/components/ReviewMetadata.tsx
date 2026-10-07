@@ -8,6 +8,6 @@ export function CountryLabel({ code, country }: { code?: string | null; country?
   return <span className="inline-flex items-center gap-1.5"><Flag className="w-5 h-auto shrink-0" title={normalized} />{normalized}</span>;
 }
 
-export default function ReviewMetadata({ code, country, visitedOn }: { code?: string | null; country?: string | null; visitedOn?: string | null }) {
-  return <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground mt-2 mb-3"><CountryLabel code={code} country={country} />{visitLabel(visitedOn) && <span>{visitLabel(visitedOn)}</span>}</div>;
+export default function ReviewMetadata({ code, country, visitedOn, className = 'mt-2 mb-3' }: { code?: string | null; country?: string | null; visitedOn?: string | null; className?: string }) {
+  return <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground ${className}`}><CountryLabel code={code} country={country} />{visitLabel(visitedOn) && <span>{visitLabel(visitedOn)}</span>}</div>;
 }
