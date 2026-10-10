@@ -31,6 +31,33 @@ const AdminReviews = () => {
   const [filter, setFilter] = useState<'all' | 'live' | 'offline'>('all');
   const [syncing, setSyncing] = useState(false);
   const [pending, setPending] = useState<Review | null>(null);
+  const [editing, setEditing] = useState<Review | null>(null);
+  const [editCountry, setEditCountry] = useState('');
+  const [editMonth, setEditMonth] = useState('');
+  const [editYear, setEditYear] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const openEdit = (r: Review) => {
+    setEditing(r);
+    setEditCountry(r.country_code || '');
+    const d = r.visited_on && /^\d{4}-\d{2}/.test(r.visited_on) ? r.visited_on : '';
+    setEditMonth(d ? d.slice(5, 7) : '');
+    setEditYear(d ? d.slice(0, 4) : '');
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    setSaving(true);
+    const visited_on = editYear && editMonth ? `${editYear}-${editMonth}-01` : null;
+    const countryName = reviewCountries.find((c) => c.code === editCountry)?.name || null;
+    const { error } = await db.from('guest_reviews')
+      .update({ country_code: editCountry || null, country: editCountry ? countryName : editing.country, visited_on })
+      .eq('id', editing.id);
+    setSaving(false);
+    if (error) { toast({ title: 'Failed to save', variant: 'destructive' }); return; }
+    toast({ title: 'Review details updated' });
+    setEditing(null); load();
+  };
 
   const load = async () => {
     const [{ data: r }, { data: o }] = await Promise.all([
