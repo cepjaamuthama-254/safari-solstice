@@ -219,6 +219,46 @@ const AdminReviews = () => {
         </Card>
       </div>
 
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit travel details</DialogTitle>
+            <DialogDescription>Set the country and visit month for {editing?.author_name}'s review. These show on the homepage.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium mb-1 block">Country</label>
+              <select value={editCountry} onChange={(e) => setEditCountry(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                <option value="">Not specified</option>
+                {reviewCountries.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-sm font-medium mb-1 block">Visit month</label>
+                <select value={editMonth} onChange={(e) => setEditMonth(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                  <option value="">—</option>
+                  {['January','February','March','April','May','June','July','August','September','October','November','December'].map((m, i) => (
+                    <option key={m} value={String(i + 1).padStart(2, '0')}>{m}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">Visit year</label>
+                <select value={editYear} onChange={(e) => setEditYear(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                  <option value="">—</option>
+                  {Array.from({ length: 8 }, (_, i) => new Date().getFullYear() - i).map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+              <Button onClick={saveEdit} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
