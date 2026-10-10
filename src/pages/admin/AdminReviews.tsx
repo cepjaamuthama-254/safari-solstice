@@ -198,6 +198,7 @@ const AdminReviews = () => {
                 ) : (
                   <Button size="sm" onClick={() => deploy(r)}><Radio className="h-4 w-4 mr-1" />Deploy to Live</Button>
                 )}
+                <Button size="sm" variant="ghost" onClick={() => openEdit(r)} title="Edit country & visit date"><Pencil className="h-4 w-4" /></Button>
                 <Button size="sm" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4" /></Button>
               </div>
             </Card>
