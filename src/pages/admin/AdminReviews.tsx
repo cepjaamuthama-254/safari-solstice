@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, Copy, Trash2, Radio, Eye, MapPin, Clock, Smartphone, RefreshCw } from 'lucide-react';
+import { Star, Copy, Trash2, Radio, Eye, MapPin, Clock, Smartphone, RefreshCw, Pencil } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { reviewCountryLabel, visitLabel } from '@/lib/reviewMetadata';
+import { reviewCountries, reviewCountryLabel, visitLabel } from '@/lib/reviewMetadata';
 import ReviewMetadata from '@/components/ReviewMetadata';
 
 const db = supabase as any;
@@ -31,6 +31,33 @@ const AdminReviews = () => {
   const [filter, setFilter] = useState<'all' | 'live' | 'offline'>('all');
   const [syncing, setSyncing] = useState(false);
   const [pending, setPending] = useState<Review | null>(null);
+  const [editing, setEditing] = useState<Review | null>(null);
+  const [editCountry, setEditCountry] = useState('');
+  const [editMonth, setEditMonth] = useState('');
+  const [editYear, setEditYear] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const openEdit = (r: Review) => {
+    setEditing(r);
+    setEditCountry(r.country_code || '');
+    const d = r.visited_on && /^\d{4}-\d{2}/.test(r.visited_on) ? r.visited_on : '';
+    setEditMonth(d ? d.slice(5, 7) : '');
+    setEditYear(d ? d.slice(0, 4) : '');
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    setSaving(true);
+    const visited_on = editYear && editMonth ? `${editYear}-${editMonth}-01` : null;
+    const countryName = reviewCountries.find((c) => c.code === editCountry)?.name || null;
+    const { error } = await db.from('guest_reviews')
+      .update({ country_code: editCountry || null, country: editCountry ? countryName : editing.country, visited_on })
+      .eq('id', editing.id);
+    setSaving(false);
+    if (error) { toast({ title: 'Failed to save', variant: 'destructive' }); return; }
+    toast({ title: 'Review details updated' });
+    setEditing(null); load();
+  };
 
   const load = async () => {
     const [{ data: r }, { data: o }] = await Promise.all([
@@ -171,6 +198,7 @@ const AdminReviews = () => {
                 ) : (
                   <Button size="sm" onClick={() => deploy(r)}><Radio className="h-4 w-4 mr-1" />Deploy to Live</Button>
                 )}
+                <Button size="sm" variant="ghost" onClick={() => openEdit(r)} title="Edit country & visit date"><Pencil className="h-4 w-4" /></Button>
                 <Button size="sm" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4" /></Button>
               </div>
             </Card>
@@ -190,6 +218,46 @@ const AdminReviews = () => {
           </ul>
         </Card>
       </div>
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit travel details</DialogTitle>
+            <DialogDescription>Set the country and visit month for {editing?.author_name}'s review. These show on the homepage.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium mb-1 block">Country</label>
+              <select value={editCountry} onChange={(e) => setEditCountry(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                <option value="">Not specified</option>
+                {reviewCountries.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-sm font-medium mb-1 block">Visit month</label>
+                <select value={editMonth} onChange={(e) => setEditMonth(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                  <option value="">—</option>
+                  {['January','February','March','April','May','June','July','August','September','October','November','December'].map((m, i) => (
+                    <option key={m} value={String(i + 1).padStart(2, '0')}>{m}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">Visit year</label>
+                <select value={editYear} onChange={(e) => setEditYear(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                  <option value="">—</option>
+                  {Array.from({ length: 8 }, (_, i) => new Date().getFullYear() - i).map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+              <Button onClick={saveEdit} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
         <DialogContent className="max-w-lg">
