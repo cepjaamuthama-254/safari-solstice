@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, Copy, Trash2, Radio, Eye, MapPin, Clock, Smartphone, RefreshCw } from 'lucide-react';
+import { Star, Copy, Trash2, Radio, Eye, MapPin, Clock, Smartphone, RefreshCw, Pencil } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { reviewCountryLabel, visitLabel } from '@/lib/reviewMetadata';
+import { reviewCountries, reviewCountryLabel, visitLabel } from '@/lib/reviewMetadata';
 import ReviewMetadata from '@/components/ReviewMetadata';
 
 const db = supabase as any;
