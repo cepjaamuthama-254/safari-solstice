@@ -5,6 +5,18 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import logo from '@/assets/bush-logo.png';
 
+const preloadPage = (path: string) => {
+  switch (path) {
+    case '/': void import('@/pages/Index'); break;
+    case '/about': void import('@/pages/About'); break;
+    case '/services': void import('@/pages/Services'); break;
+    case '/packages': void import('@/pages/Packages'); break;
+    case '/gallery': void import('@/pages/Gallery'); break;
+    case '/contact': void import('@/pages/Contact'); break;
+    default: break;
+  }
+};
+
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -52,6 +64,9 @@ const Header = () => {
               <Link
                 key={link.path}
                 to={link.path}
+                onMouseEnter={() => preloadPage(link.path)}
+                onFocus={() => preloadPage(link.path)}
+                onTouchStart={() => preloadPage(link.path)}
                 className={`text-sm font-medium transition-colors hover:text-accent ${
                   location.pathname === link.path ? 'text-accent' : 'text-foreground'
                 }`}
@@ -95,6 +110,9 @@ const Header = () => {
                 <Link
                   key={link.path}
                   to={link.path}
+                  onMouseEnter={() => preloadPage(link.path)}
+                  onFocus={() => preloadPage(link.path)}
+                  onTouchStart={() => preloadPage(link.path)}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`text-sm font-medium transition-colors hover:text-accent py-2 ${
                     location.pathname === link.path ? 'text-accent' : 'text-foreground'
