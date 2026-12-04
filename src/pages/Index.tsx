@@ -96,34 +96,54 @@ const Index = () => {
   }, []);
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
   const [loading, setLoading] = useState(true);
-  const [heroVideoUrl, setHeroVideoUrl] = useState<string>('/videos/hero-video.mp4');
+  const [heroVideoUrl, setHeroVideoUrl] = useState<string | null>(null);
   const { getSetting } = useSiteSettings();
 
   useEffect(() => {
-    async function loadData() {
+    let cancelled = false;
+
+    supabasePackagesService.getPublishedPackages()
+      .then((data) => { if (!cancelled) setSupabasePackages(data); })
+      .catch((error) => console.error('Failed to load packages:', error))
+      .finally(() => { if (!cancelled) setLoading(false); });
+
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const skipVideo = connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
+    let timerId: number | undefined;
+    let idleId: number | undefined;
+
+    const loadHeroVideo = async () => {
+      if (cancelled || skipVideo) return;
       try {
-        // Load packages
-        const data = await supabasePackagesService.getPublishedPackages();
-        setSupabasePackages(data);
-        
-        // Load hero video from Supabase if available
-        const { data: videos } = await supabase.storage
-          .from('website-images')
-          .list('videos', { limit: 1 });
-        
-        if (videos && videos.length > 0) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('website-images')
-            .getPublicUrl(`videos/${videos[0].name}`);
-          setHeroVideoUrl(publicUrl);
-        }
+        const { data: videos, error } = await supabase.storage.from('website-images').list('videos', { limit: 1 });
+        if (error) throw error;
+        if (!cancelled && videos?.length) {
+          const result = supabase.storage.from('website-images').getPublicUrl('videos/' + videos[0].name);
+          setHeroVideoUrl(result.data.publicUrl);
+        } else if (!cancelled) setHeroVideoUrl('/videos/hero-video.mp4');
       } catch (error) {
-        console.error('Failed to load data:', error);
-      } finally {
-        setLoading(false);
+        console.error('Failed to load hero video:', error);
+        if (!cancelled) setHeroVideoUrl('/videos/hero-video.mp4');
       }
+    };
+
+    const scheduleVideo = () => {
+      const idleWindow = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number };
+      if (idleWindow.requestIdleCallback) idleId = idleWindow.requestIdleCallback(loadHeroVideo, { timeout: 5000 });
+      else timerId = window.setTimeout(loadHeroVideo, 4000);
+    };
+
+    if (!skipVideo) {
+      if (document.readyState === 'complete') timerId = window.setTimeout(scheduleVideo, 1800);
+      else window.addEventListener('load', scheduleVideo, { once: true });
     }
-    loadData();
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', scheduleVideo);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      if (idleId !== undefined) (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
+    };
   }, []);
 
   // Use Supabase packages if available, otherwise fall back to static featured packages
@@ -166,7 +186,7 @@ const Index = () => {
           poster={heroSafari}
           className="absolute inset-0 w-full h-full object-cover"
         >
-          <source src={heroVideoUrl} type="video/mp4" />
+          {heroVideoUrl && <source src={heroVideoUrl} type="video/mp4" />}
         </video>
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/70" />
         
