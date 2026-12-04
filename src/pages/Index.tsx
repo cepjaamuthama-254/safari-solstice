@@ -4,6 +4,7 @@ import { ArrowRight, Award, Shield, Users, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
+import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { packages as staticPackages } from '@/data/packages';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import { supabase } from '@/integrations/supabase/client';
@@ -239,11 +240,12 @@ const Index = () => {
                 >
                   <div className="relative h-64 overflow-hidden bg-muted">
                     {pkg.image_url && (
-                      <img
+                      <ResponsiveCardImage
                         src={pkg.image_url}
+                        bucket="tour-images"
                         alt={pkg.title}
                         className="absolute inset-0 h-full w-full object-contain"
-                        loading="lazy"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
@@ -279,11 +281,10 @@ const Index = () => {
                   style={{ animationDelay: `${idx * 0.1}s` }}
                 >
                   <div className="relative h-64 overflow-hidden bg-muted">
-                    <img
+                    <ResponsiveCardImage
                       src={pkg.featured_image}
                       alt={pkg.title}
                       className="absolute inset-0 h-full w-full object-contain"
-                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
@@ -370,10 +371,9 @@ const Index = () => {
                   aria-hidden={isDuplicate || undefined}
                   className="shrink-0 mx-5 flex items-center justify-center h-24 px-8 rounded-xl bg-sand-light border border-border"
                 >
-                  <img
+                  <ResponsiveCardImage
                     src={p.logo}
                     alt={isDuplicate ? '' : p.name}
-                    loading="lazy"
                     className="max-h-14 w-auto object-contain"
                   />
                 </div>

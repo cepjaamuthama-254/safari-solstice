@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import SEO from '@/components/SEO';
+import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
-import { getOptimizedImageUrl } from '@/utils/optimizedImages';
+
 
 import masaiMara from '@/assets/masai-mara.jpg';
 import heroSafari from '@/assets/hero-safari.jpg';
@@ -132,17 +133,12 @@ const Gallery = () => {
                   className="group relative aspect-square overflow-hidden rounded-2xl cursor-pointer card-hover bg-muted"
                   onClick={() => openLightbox(image.url, idx)}
                 >
-                  <img
-                    src={getOptimizedImageUrl('website-images', image.url) || image.url}
+                  <ResponsiveCardImage
+                    src={image.url}
+                    bucket="website-images"
                     alt={image.alt}
                     className="w-full h-full object-contain transition-opacity duration-300 group-hover:opacity-90"
-                    loading="lazy"
-                    decoding="async"
-                    onError={(event) => {
-                      const image = event.currentTarget;
-                      if (image.src !== image.dataset.original) image.src = image.dataset.original || image.src;
-                    }}
-                    data-original={image.url}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <div className="absolute bottom-4 left-4 text-white">

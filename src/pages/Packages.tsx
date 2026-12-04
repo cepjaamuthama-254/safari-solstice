@@ -4,10 +4,11 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
+import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import { packages as staticPackages } from '@/data/packages';
 import masaiMara from '@/assets/masai-mara.jpg';
-import { getOptimizedImageUrl } from '@/utils/optimizedImages';
+
 
 const Packages = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -89,7 +90,7 @@ const Packages = () => {
               {filteredStaticPackages.map((pkg) => (
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div className="relative h-64 overflow-hidden bg-muted">
-                    <img src={getImageUrl(pkg.featured_image)} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" />
+                    <ResponsiveCardImage src={getImageUrl(pkg.featured_image)} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" />
                   </div>
                   <div className="p-6"><h3 className="text-2xl font-bold mb-3 text-primary">{pkg.title}</h3><p className="text-muted-foreground line-clamp-3">{pkg.summary}</p></div>
                 </Card>
@@ -101,7 +102,7 @@ const Packages = () => {
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div className="relative h-64 overflow-hidden bg-muted">
                     {pkg.image_url && (
-                      <img src={getOptimizedImageUrl('tour-images', pkg.image_url) || pkg.image_url} data-original={pkg.image_url || ''} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" onError={(event) => { const image = event.currentTarget; if (image.src !== image.dataset.original) image.src = image.dataset.original || image.src; }} />
+                      <ResponsiveCardImage src={pkg.image_url} bucket="tour-images" alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
@@ -136,7 +137,7 @@ const Packages = () => {
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div className="relative h-64 overflow-hidden bg-muted">
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/80 to-accent/60" />
-                    <img src={getImageUrl(pkg.featured_image)} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" />
+                    <ResponsiveCardImage src={getImageUrl(pkg.featured_image)} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white"><span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">{pkg.category.toUpperCase()}</span></div>
                     </div>

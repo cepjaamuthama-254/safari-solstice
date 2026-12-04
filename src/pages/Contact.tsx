@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
+import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { useToast } from '@/hooks/use-toast';
 import SEO from '@/components/SEO';
 import heroBeach from '@/assets/hero-beach.jpg';
@@ -175,25 +176,13 @@ const Contact = () => {
                   <h3 className="text-lg font-semibold text-center mb-4">Payment Options</h3>
                   <div className="flex flex-col gap-3 items-center">
                     <div className="bg-card border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300 w-full max-w-[200px]">
-                      <img 
-                        src={mpesaLogo} 
-                        alt="Lipa Na M-PESA" 
-                        className="w-full h-auto object-contain"
-                      />
+                      <ResponsiveCardImage src={mpesaLogo} alt="Lipa Na M-PESA" className="w-full h-auto object-contain" />
                     </div>
                     <div className="bg-card border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300 w-full max-w-[200px]">
-                      <img 
-                        src={paymentMethods} 
-                        alt="Accepted Payment Methods: Visa, MasterCard, Maestro" 
-                        className="w-full h-auto object-contain"
-                      />
+                      <ResponsiveCardImage src={paymentMethods} alt="Accepted Payment Methods: Visa, MasterCard, Maestro" className="w-full h-auto object-contain" />
                     </div>
                     <div className="bg-card border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300 w-full max-w-[200px]">
-                      <img 
-                        src={paypalLogo} 
-                        alt="PayPal Accepted" 
-                        className="w-full h-auto object-contain"
-                      />
+                      <ResponsiveCardImage src={paypalLogo} alt="PayPal Accepted" className="w-full h-auto object-contain" />
                     </div>
                   </div>
                 </div>
