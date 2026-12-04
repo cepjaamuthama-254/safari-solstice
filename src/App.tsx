@@ -72,11 +72,10 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <AdminAuthProvider>
-              <Suspense fallback={<RouteLoading />}>
-                <Routes>
+              <Routes>
                   {/* Admin routes */}
-                  <Route path="/admin/login" element={<AdminLogin />} />
-                  <Route path="/admin" element={<AdminLayout />}>
+                  <Route path="/admin/login" element={<Suspense fallback={<RouteLoading />}><AdminLogin /></Suspense>} />
+                  <Route path="/admin" element={<Suspense fallback={<RouteLoading />}><AdminLayout /></Suspense>}>
                     <Route index element={<AdminDashboard />} />
                     <Route path="packages" element={<AdminPackages />} />
                     <Route path="packages/new" element={<AdminPackageEditor />} />
@@ -96,6 +95,7 @@ const App = () => (
                       <ScrollToTop />
                       <Header />
                       <main className="flex-grow animate-fade-in">
+                        <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
                         <Routes>
                           <Route path="/" element={<Index />} />
                           <Route path="/about" element={<About />} />
@@ -110,13 +110,13 @@ const App = () => (
                           <Route path="/500" element={<ServerError />} />
                           <Route path="*" element={<NotFound />} />
                         </Routes>
+                        </Suspense>
                       </main>
                       <Footer />
                       <FloatingCTAs />
                     </div>
                   } />
                 </Routes>
-              </Suspense>
             </AdminAuthProvider>
           </BrowserRouter>
         </TooltipProvider>
