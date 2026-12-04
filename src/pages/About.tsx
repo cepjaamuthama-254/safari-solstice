@@ -13,12 +13,16 @@ const About = () => {
       
       {/* Hero */}
       <section className="relative h-96 flex items-center justify-center overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${aboutHero})`,
-          }}
-        >
+        <div className="absolute inset-0">
+          <img
+            src={aboutHero}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
           <div className="absolute inset-0 bg-primary/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
