@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export type ImageBucket = 'website-images' | 'tour-images';
 
-function resizeToWebp(source: Blob, maxWidth: number, maxHeight: number, quality = 0.8): Promise<Blob> {
+function resizeToWebp(source: Blob, maxWidth: number, maxHeight: number, quality = 0.78): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(source);
     const image = new Image();
@@ -25,8 +25,8 @@ function resizeToWebp(source: Blob, maxWidth: number, maxHeight: number, quality
       context.drawImage(image, 0, 0, width, height);
       canvas.toBlob((blob) => {
         URL.revokeObjectURL(objectUrl);
-        if (!blob) {
-          reject(new Error('The browser could not encode this image.'));
+        if (!blob || blob.type !== 'image/webp') {
+          reject(new Error('Your browser could not encode this image as WebP.'));
           return;
         }
         resolve(blob);
@@ -38,8 +38,37 @@ function resizeToWebp(source: Blob, maxWidth: number, maxHeight: number, quality
       reject(new Error('This image could not be decoded for optimization.'));
     };
 
-    image.src = objectUrl;
+    image.src = URL.createObjectURL(source);
   });
+}
+
+function getOriginalStoragePath(bucket: ImageBucket, originalUrl: string): string | null {
+  try {
+    const url = new URL(originalUrl);
+    const marker = `/storage/v1/object/public/${bucket}/`;
+    const markerIndex = url.pathname.indexOf(marker);
+    if (markerIndex === -1) return null;
+    return decodeURIComponent(url.pathname.slice(markerIndex + marker.length));
+  } catch {
+    return null;
+  }
+}
+
+async function uploadVariant(
+  bucket: ImageBucket,
+  path: string,
+  source: Blob,
+  maxWidth: number,
+  maxHeight: number,
+): Promise<string> {
+  const optimizedBlob = await resizeToWebp(source, maxWidth, maxHeight);
+  const { error } = await supabase.storage.from(bucket).upload(path, optimizedBlob, {
+    contentType: 'image/webp',
+    cacheControl: '31536000',
+    upsert: true,
+  });
+  if (error) throw error;
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
 export async function uploadOptimizedImage(
@@ -49,16 +78,10 @@ export async function uploadOptimizedImage(
   maxWidth = 960,
   maxHeight = 720,
 ): Promise<string> {
-  const optimizedBlob = await resizeToWebp(source, maxWidth, maxHeight);
-  const optimizedPath = `optimized/${originalPath}.webp`;
-  const { error } = await supabase.storage.from(bucket).upload(optimizedPath, optimizedBlob, {
-    contentType: 'image/webp',
-    cacheControl: '31536000',
-    upsert: true,
-  });
-
-  if (error) throw error;
-  return supabase.storage.from(bucket).getPublicUrl(optimizedPath).data.publicUrl;
+  const smallWidth = Math.max(1, Math.round(maxWidth / 2));
+  const smallHeight = Math.max(1, Math.round(maxHeight / 2));
+  await uploadVariant(bucket, `optimized/480/${originalPath}.webp`, source, smallWidth, smallHeight);
+  return uploadVariant(bucket, `optimized/${originalPath}.webp`, source, maxWidth, maxHeight);
 }
 
 export function getOptimizedImageUrl(
@@ -66,19 +89,21 @@ export function getOptimizedImageUrl(
   originalUrl: string | null | undefined,
 ): string | null {
   if (!originalUrl) return null;
+  const originalPath = getOriginalStoragePath(bucket, originalUrl);
+  if (!originalPath) return originalUrl;
+  return supabase.storage.from(bucket).getPublicUrl(`optimized/${originalPath}.webp`).data.publicUrl;
+}
 
-  try {
-    const url = new URL(originalUrl);
-    const marker = `/storage/v1/object/public/${bucket}/`;
-    const markerIndex = url.pathname.indexOf(marker);
-    if (markerIndex === -1) return originalUrl;
-
-    const originalPath = decodeURIComponent(url.pathname.slice(markerIndex + marker.length));
-    const optimizedPath = `optimized/${originalPath}.webp`;
-    return supabase.storage.from(bucket).getPublicUrl(optimizedPath).data.publicUrl;
-  } catch {
-    return originalUrl;
-  }
+export function getOptimizedImageSrcSet(
+  bucket: ImageBucket,
+  originalUrl: string | null | undefined,
+): string | null {
+  if (!originalUrl) return null;
+  const originalPath = getOriginalStoragePath(bucket, originalUrl);
+  if (!originalPath) return null;
+  const smallUrl = supabase.storage.from(bucket).getPublicUrl(`optimized/480/${originalPath}.webp`).data.publicUrl;
+  const mediumUrl = supabase.storage.from(bucket).getPublicUrl(`optimized/${originalPath}.webp`).data.publicUrl;
+  return `${smallUrl} 480w, ${mediumUrl} 960w`;
 }
 
 export async function createOptimizedVariantFromUrl(
@@ -87,16 +112,11 @@ export async function createOptimizedVariantFromUrl(
   maxWidth = 960,
   maxHeight = 720,
 ): Promise<void> {
-  const optimizedUrl = getOptimizedImageUrl(bucket, originalUrl);
-  if (!optimizedUrl || optimizedUrl === originalUrl) throw new Error('This image is not stored in the expected Supabase bucket.');
+  const originalPath = getOriginalStoragePath(bucket, originalUrl);
+  if (!originalPath) throw new Error('This image is not stored in the expected Supabase bucket.');
 
   const response = await fetch(originalUrl, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Could not download original image (${response.status}).`);
   const blob = await response.blob();
-
-  const url = new URL(originalUrl);
-  const marker = `/storage/v1/object/public/${bucket}/`;
-  const markerIndex = url.pathname.indexOf(marker);
-  const originalPath = decodeURIComponent(url.pathname.slice(markerIndex + marker.length));
   await uploadOptimizedImage(bucket, originalPath, blob, maxWidth, maxHeight);
 }
