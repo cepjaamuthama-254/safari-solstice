@@ -114,7 +114,7 @@ const Gallery = () => {
 
       <section className="relative h-96 flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-black">
-          <img src={masaiMara} alt="" className="h-full w-full object-contain" decoding="async" />
+          <img src={masaiMara} alt="" className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
           <div className="absolute inset-0 bg-primary/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
@@ -163,7 +163,7 @@ const Gallery = () => {
             <ChevronLeft className="h-8 w-8" />
           </Button>
           <div className="relative max-w-full max-h-[90vh]">
-            <img src={selectedImage} alt={images[currentIndex]?.alt || 'Gallery image'} className="max-w-full max-h-[90vh] object-contain animate-scale-in" decoding="async" onClick={(e) => e.stopPropagation()} />
+            <ResponsiveCardImage src={selectedImage} bucket="website-images" alt={images[currentIndex]?.alt || 'Gallery image'} className="max-w-full max-h-[90vh] object-contain animate-scale-in" loading="eager" fetchPriority="high" onClick={(e) => e.stopPropagation()} />
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm bg-black/50 px-4 py-2 rounded-full">{currentIndex + 1} / {images.length}</div>
           </div>
           <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); navigateImage('next'); }} className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-accent hover:bg-white/10 h-12 w-12 z-10" aria-label="Next image">
