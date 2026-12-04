@@ -138,6 +138,11 @@ const Gallery = () => {
                     className="w-full h-full object-contain transition-opacity duration-300 group-hover:opacity-90"
                     loading="lazy"
                     decoding="async"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      if (image.src !== image.dataset.original) image.src = image.dataset.original || image.src;
+                    }}
+                    data-original={image.url}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <div className="absolute bottom-4 left-4 text-white">
