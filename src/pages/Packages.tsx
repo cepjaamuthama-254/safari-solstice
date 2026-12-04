@@ -57,7 +57,8 @@ const Packages = () => {
       />
 
       <section className="relative h-96 flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${masaiMara})` }}>
+        <div className="absolute inset-0">
+          <img src={masaiMara} alt="" className="h-full w-full object-cover" loading="eager" fetchPriority="high" decoding="async" />
           <div className="absolute inset-0 bg-primary/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
