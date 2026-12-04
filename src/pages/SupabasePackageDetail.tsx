@@ -4,6 +4,7 @@ import { ArrowLeft, Check, X, MessageCircle, Edit, RefreshCw, Phone, Mail } from
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
+import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import masaiMara from '@/assets/masai-mara.jpg';
@@ -94,10 +95,13 @@ const SupabasePackageDetail = () => {
       {/* Hero */}
       <section className="relative h-[70vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-black">
-          <img
+          <ResponsiveCardImage
             src={packageData.image_url || masaiMara}
+            bucket="tour-images"
             alt=""
             className="h-full w-full object-contain"
+            loading="eager"
+            fetchPriority="high"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/40" />
         </div>

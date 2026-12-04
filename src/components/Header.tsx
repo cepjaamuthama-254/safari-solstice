@@ -5,17 +5,50 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import logo from '@/assets/bush-logo.png';
 
+const preloadPage = (path: string) => {
+  switch (path) {
+    case '/': void import('@/pages/Index'); break;
+    case '/about': void import('@/pages/About'); break;
+    case '/services': void import('@/pages/Services'); break;
+    case '/packages': void import('@/pages/Packages'); break;
+    case '/gallery': void import('@/pages/Gallery'); break;
+    case '/contact': void import('@/pages/Contact'); break;
+    default: break;
+  }
+};
+
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slowConnection = connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+
+    const preloadPublicPages = () => {
+      if (cancelled || slowConnection) return;
+      ['/about', '/services', '/packages', '/gallery', '/contact'].forEach(preloadPage);
+    };
+
+    if (!slowConnection) {
+      const idleWindow = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number };
+      if (idleWindow.requestIdleCallback) idleId = idleWindow.requestIdleCallback(preloadPublicPages, { timeout: 2500 });
+      else timerId = window.setTimeout(preloadPublicPages, 1800);
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('scroll', handleScroll);
+      if (idleId !== undefined) (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
   }, []);
 
   const navLinks = [
@@ -52,6 +85,9 @@ const Header = () => {
               <Link
                 key={link.path}
                 to={link.path}
+                onMouseEnter={() => preloadPage(link.path)}
+                onFocus={() => preloadPage(link.path)}
+                onTouchStart={() => preloadPage(link.path)}
                 className={`text-sm font-medium transition-colors hover:text-accent ${
                   location.pathname === link.path ? 'text-accent' : 'text-foreground'
                 }`}
@@ -95,6 +131,9 @@ const Header = () => {
                 <Link
                   key={link.path}
                   to={link.path}
+                  onMouseEnter={() => preloadPage(link.path)}
+                  onFocus={() => preloadPage(link.path)}
+                  onTouchStart={() => preloadPage(link.path)}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`text-sm font-medium transition-colors hover:text-accent py-2 ${
                     location.pathname === link.path ? 'text-accent' : 'text-foreground'

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import SEO from '@/components/SEO';
+import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { packages, Package } from '@/data/packages';
 import { api } from '@/services/api';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
@@ -122,10 +123,12 @@ const PackageDetail = () => {
       {/* Hero */}
       <section className="relative h-[70vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-black">
-          <img
+          <ResponsiveCardImage
             src={packageData.featured_image || masaiMara}
             alt=""
             className="h-full w-full object-contain"
+            loading="eager"
+            fetchPriority="high"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/40" />
         </div>

@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import SEO from '@/components/SEO';
+import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 
-// Fallback images in case Supabase has none
+
 import masaiMara from '@/assets/masai-mara.jpg';
 import heroSafari from '@/assets/hero-safari.jpg';
 import heroBeach from '@/assets/hero-beach.jpg';
@@ -44,46 +46,39 @@ const fallbackImages: GalleryImage[] = [
 const Gallery = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
-  const [images, setImages] = useState<GalleryImage[]>([]);
-  const [loading, setLoading] = useState(true);
   const { getSetting } = useSiteSettings();
-  
-  const galleryTitle = getSetting('gallery_page', 'title', 'Gallery');
-  const gallerySubtitle = getSetting('gallery_page', 'subtitle', 'Moments from Our Adventures');
+  const { data: images = fallbackImages } = useQuery<GalleryImage[]>({
+    queryKey: ['gallery-images'],
+    queryFn: async () => {
+      try {
+        const { data, error } = await supabase
+          .from('website_images')
+          .select('id, url, alt_text, name')
+          .eq('category', 'gallery')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-  useEffect(() => {
-    loadImages();
-  }, []);
-
-  async function loadImages() {
-    try {
-      const { data, error } = await supabase
-        .from('website_images')
-        .select('id, url, alt_text, name')
-        .eq('category', 'gallery')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
-
-      if (error) throw error;
-
-      if (data && data.length > 0) {
-        setImages(data.map(img => ({
+        if (error) throw error;
+        if (!data?.length) return fallbackImages;
+        return data.map((img) => ({
           id: img.id,
           url: img.url,
           alt: img.alt_text || img.name,
           category: 'Gallery',
-        })));
-      } else {
-        // Use fallback images if none in Supabase
-        setImages(fallbackImages);
+        }));
+      } catch (error) {
+        console.error('Error loading gallery:', error);
+        return fallbackImages;
       }
-    } catch (error) {
-      console.error('Error loading gallery:', error);
-      setImages(fallbackImages);
-    } finally {
-      setLoading(false);
-    }
-  }
+    },
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
+  const galleryTitle = getSetting('gallery_page', 'title', 'Gallery');
+  const gallerySubtitle = getSetting('gallery_page', 'subtitle', 'Moments from Our Adventures');
 
   const openLightbox = (imageUrl: string, index: number) => {
     setSelectedImage(imageUrl);
@@ -91,8 +86,8 @@ const Gallery = () => {
   };
 
   const navigateImage = (direction: 'prev' | 'next') => {
-    const newIndex = direction === 'next' 
-      ? (currentIndex + 1) % images.length 
+    const newIndex = direction === 'next'
+      ? (currentIndex + 1) % images.length
       : (currentIndex - 1 + images.length) % images.length;
     setCurrentIndex(newIndex);
     setSelectedImage(images[newIndex].url);
@@ -101,7 +96,6 @@ const Gallery = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!selectedImage) return;
-      
       if (e.key === 'ArrowRight') navigateImage('next');
       if (e.key === 'ArrowLeft') navigateImage('prev');
       if (e.key === 'Escape') setSelectedImage(null);
@@ -118,14 +112,9 @@ const Gallery = () => {
         description="Browse stunning photos from our safari adventures and beach holidays. See the wildlife, landscapes, and experiences that await you in Kenya and East Africa."
       />
 
-      {/* Hero */}
       <section className="relative h-96 flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-black">
-          <img
-            src={masaiMara}
-            alt=""
-            className="h-full w-full object-contain"
-          />
+          <img src={masaiMara} alt="" className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
           <div className="absolute inset-0 bg-primary/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
@@ -134,15 +123,9 @@ const Gallery = () => {
         </div>
       </section>
 
-      {/* Gallery Grid */}
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-2 text-muted-foreground">Loading gallery...</span>
-            </div>
-          ) : (
+          {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {images.map((image, idx) => (
                 <div
@@ -150,78 +133,40 @@ const Gallery = () => {
                   className="group relative aspect-square overflow-hidden rounded-2xl cursor-pointer card-hover bg-muted"
                   onClick={() => openLightbox(image.url, idx)}
                 >
-                  <img
+                  <ResponsiveCardImage
                     src={image.url}
+                    bucket="website-images"
                     alt={image.alt}
                     className="w-full h-full object-contain transition-opacity duration-300 group-hover:opacity-90"
-                    loading="lazy"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    loading={idx < 3 ? 'eager' : 'lazy'}
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <div className="absolute bottom-4 left-4 text-white">
-                      <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full">
-                        {image.category}
-                      </span>
+                      <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full">{image.category}</span>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-          )}
+          }
         </div>
       </section>
 
-      {/* Lightbox with Navigation */}
       {selectedImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 animate-fade-in"
-          onClick={() => setSelectedImage(null)}
-        >
-          <button
-            onClick={() => setSelectedImage(null)}
-            className="absolute top-4 right-4 text-white hover:text-accent transition-colors z-10"
-            aria-label="Close gallery"
-          >
+        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 animate-fade-in" onClick={() => setSelectedImage(null)}>
+          <button onClick={() => setSelectedImage(null)} className="absolute top-4 right-4 text-white hover:text-accent transition-colors z-10" aria-label="Close gallery">
             <X className="h-8 w-8" />
           </button>
-
-          {/* Previous Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigateImage('prev');
-            }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-accent hover:bg-white/10 h-12 w-12 z-10"
-            aria-label="Previous image"
-          >
+          <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); navigateImage('prev'); }} className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-accent hover:bg-white/10 h-12 w-12 z-10" aria-label="Previous image">
             <ChevronLeft className="h-8 w-8" />
           </Button>
-
-          {/* Image */}
           <div className="relative max-w-full max-h-[90vh]">
-            <img
-              src={selectedImage}
-              alt={images[currentIndex]?.alt || 'Gallery image'}
-              className="max-w-full max-h-[90vh] object-contain animate-scale-in"
-              onClick={(e) => e.stopPropagation()}
-            />
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm bg-black/50 px-4 py-2 rounded-full">
-              {currentIndex + 1} / {images.length}
-            </div>
+            <ResponsiveCardImage src={selectedImage} bucket="website-images" alt={images[currentIndex]?.alt || 'Gallery image'} className="max-w-full max-h-[90vh] object-contain animate-scale-in" loading="eager" fetchPriority="high" onClick={(e) => e.stopPropagation()} />
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm bg-black/50 px-4 py-2 rounded-full">{currentIndex + 1} / {images.length}</div>
           </div>
-
-          {/* Next Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigateImage('next');
-            }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-accent hover:bg-white/10 h-12 w-12 z-10"
-            aria-label="Next image"
-          >
+          <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); navigateImage('next'); }} className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-accent hover:bg-white/10 h-12 w-12 z-10" aria-label="Next image">
             <ChevronRight className="h-8 w-8" />
           </Button>
         </div>

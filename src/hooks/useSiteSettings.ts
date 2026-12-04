@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface SiteSetting {
@@ -17,48 +18,33 @@ export interface SettingsMap {
   };
 }
 
-// Hook to fetch all settings as a nested map
+// Public settings are shared and cached so pages do not repeat the same request.
 export function useSiteSettings() {
-  const [settings, setSettings] = useState<SettingsMap>({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+  const { data: settings = {}, isLoading: loading, error } = useQuery<SettingsMap>({
+    queryKey: ['site-settings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('section, setting_key, setting_value');
+      if (error) throw error;
 
-  useEffect(() => {
-    async function loadSettings() {
-      try {
-        const { data, error } = await supabase
-          .from('site_settings')
-          .select('*');
+      const settingsMap: SettingsMap = {};
+      (data || []).forEach((setting) => {
+        if (!settingsMap[setting.section]) settingsMap[setting.section] = {};
+        settingsMap[setting.section][setting.setting_key] = setting.setting_value;
+      });
+      return settingsMap;
+    },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
 
-        if (error) throw error;
+  const getSetting = (section: string, key: string, fallback: string = ''): string =>
+    settings[section]?.[key] ?? fallback;
 
-        // Convert array to nested map for easy access
-        const settingsMap: SettingsMap = {};
-        (data || []).forEach((setting: SiteSetting) => {
-          if (!settingsMap[setting.section]) {
-            settingsMap[setting.section] = {};
-          }
-          settingsMap[setting.section][setting.setting_key] = setting.setting_value;
-        });
-
-        setSettings(settingsMap);
-      } catch (err: any) {
-        console.error('Error loading site settings:', err);
-        setError(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadSettings();
-  }, []);
-
-  // Helper function to get a setting value with fallback
-  const getSetting = (section: string, key: string, fallback: string = ''): string => {
-    return settings[section]?.[key] ?? fallback;
-  };
-
-  return { settings, loading, error, getSetting };
+  return { settings, loading, error: error instanceof Error ? error : null, getSetting };
 }
 
 // Hook for admin to manage settings
@@ -66,6 +52,7 @@ export function useAdminSiteSettings() {
   const [settings, setSettings] = useState<SiteSetting[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
 
   async function loadSettings() {
     setLoading(true);
@@ -99,10 +86,10 @@ export function useAdminSiteSettings() {
 
       if (error) throw error;
 
-      // Update local state
-      setSettings(prev => 
+      setSettings(prev =>
         prev.map(s => s.id === id ? { ...s, setting_value: newValue } : s)
       );
+      await queryClient.invalidateQueries({ queryKey: ['site-settings'] });
 
       return { success: true };
     } catch (err: any) {
@@ -113,11 +100,8 @@ export function useAdminSiteSettings() {
     }
   }
 
-  // Group settings by section
   const groupedSettings = settings.reduce((acc, setting) => {
-    if (!acc[setting.section]) {
-      acc[setting.section] = [];
-    }
+    if (!acc[setting.section]) acc[setting.section] = [];
     acc[setting.section].push(setting);
     return acc;
   }, {} as Record<string, SiteSetting[]>);
