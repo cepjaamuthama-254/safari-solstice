@@ -120,12 +120,12 @@ const Gallery = () => {
 
       {/* Hero */}
       <section className="relative h-96 flex items-center justify-center overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${masaiMara})`,
-          }}
-        >
+        <div className="absolute inset-0 bg-black">
+          <img
+            src={masaiMara}
+            alt=""
+            className="h-full w-full object-contain"
+          />
           <div className="absolute inset-0 bg-primary/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
@@ -147,13 +147,13 @@ const Gallery = () => {
               {images.map((image, idx) => (
                 <div
                   key={image.id}
-                  className="group relative aspect-square overflow-hidden rounded-2xl cursor-pointer card-hover"
+                  className="group relative aspect-square overflow-hidden rounded-2xl cursor-pointer card-hover bg-muted"
                   onClick={() => openLightbox(image.url, idx)}
                 >
                   <img
                     src={image.url}
                     alt={image.alt}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    className="w-full h-full object-contain transition-opacity duration-300 group-hover:opacity-90"
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">

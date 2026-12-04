@@ -121,12 +121,12 @@ const PackageDetail = () => {
 
       {/* Hero */}
       <section className="relative h-[70vh] flex items-center justify-center overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${packageData.featured_image || masaiMara})`,
-          }}
-        >
+        <div className="absolute inset-0 bg-black">
+          <img
+            src={packageData.featured_image || masaiMara}
+            alt=""
+            className="h-full w-full object-contain"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/40" />
         </div>
         <div className="relative z-10 text-center text-white px-4 max-w-3xl">

@@ -237,15 +237,16 @@ const Index = () => {
                   className="overflow-hidden card-hover animate-scale-in"
                   style={{ animationDelay: `${idx * 0.1}s` }}
                 >
-                  <div 
-                    className="h-64 bg-cover bg-center" 
-                    style={{ 
-                      backgroundImage: pkg.image_url 
-                        ? `url('${pkg.image_url}')` 
-                        : 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)/0.7) 100%)'
-                    }}
-                  >
-                    <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                  <div className="relative h-64 overflow-hidden bg-muted">
+                    {pkg.image_url && (
+                      <img
+                        src={pkg.image_url}
+                        alt={pkg.title}
+                        className="absolute inset-0 h-full w-full object-contain"
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
                         {pkg.duration && (
                           <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
@@ -277,8 +278,14 @@ const Index = () => {
                   className="overflow-hidden card-hover animate-scale-in"
                   style={{ animationDelay: `${idx * 0.1}s` }}
                 >
-                  <div className="h-64 bg-cover bg-center" style={{ backgroundImage: `url('${pkg.featured_image}')` }}>
-                    <div className="h-full bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                  <div className="relative h-64 overflow-hidden bg-muted">
+                    <img
+                      src={pkg.featured_image}
+                      alt={pkg.title}
+                      className="absolute inset-0 h-full w-full object-contain"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
                         <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
                           {pkg.category.toUpperCase()}
