@@ -174,17 +174,28 @@ const Index = () => {
     <>
       <SEO />
       <Helmet>
-        <link rel="preload" as="image" href={heroSafari} />
+        <link rel="preload" as="image" href={heroSafari} fetchPriority="high" />
       </Helmet>
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
+        <img
+          src={heroSafari}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-[54%_center]"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+        />
         <video
           autoPlay
           loop
           muted
           playsInline
+          preload="none"
           poster={heroSafari}
-          className="absolute inset-0 w-full h-full object-cover"
+          onCanPlay={(event) => event.currentTarget.classList.remove('opacity-0')}
+          className="absolute inset-0 h-full w-full object-cover object-[54%_center] opacity-0 transition-opacity duration-500"
         >
           {heroVideoUrl && <source src={heroVideoUrl} type="video/mp4" />}
         </video>
