@@ -38,7 +38,7 @@ function resizeToWebp(source: Blob, maxWidth: number, maxHeight: number, quality
       reject(new Error('This image could not be decoded for optimization.'));
     };
 
-    image.src = URL.createObjectURL(source);
+    image.src = objectUrl;
   });
 }
 
