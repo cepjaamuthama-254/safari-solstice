@@ -7,7 +7,7 @@ import SEO from '@/components/SEO';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import { packages as staticPackages } from '@/data/packages';
 import masaiMara from '@/assets/masai-mara.jpg';
-import { Loader2 } from 'lucide-react';
+import { getOptimizedImageUrl } from '@/utils/optimizedImages';
 
 const Packages = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -84,9 +84,16 @@ const Packages = () => {
 
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          {loading && !useSupabase ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredStaticPackages.map((pkg) => (
+                <Card key={pkg.id} className="overflow-hidden card-hover">
+                  <div className="relative h-64 overflow-hidden bg-muted">
+                    <img src={getImageUrl(pkg.featured_image)} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" />
+                  </div>
+                  <div className="p-6"><h3 className="text-2xl font-bold mb-3 text-primary">{pkg.title}</h3><p className="text-muted-foreground line-clamp-3">{pkg.summary}</p></div>
+                </Card>
+              ))}
             </div>
           ) : useSupabase ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -94,7 +101,7 @@ const Packages = () => {
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div className="relative h-64 overflow-hidden bg-muted">
                     {pkg.image_url && (
-                      <img src={pkg.image_url} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" />
+                      <img src={getOptimizedImageUrl('tour-images', pkg.image_url) || pkg.image_url} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
