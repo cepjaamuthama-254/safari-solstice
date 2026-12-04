@@ -1,4 +1,4 @@
-import { useState, type ImgHTMLAttributes, type SyntheticEvent } from 'react';
+import { useEffect, useState, type ImgHTMLAttributes, type SyntheticEvent } from 'react';
 import { getOptimizedImageSrcSet, getOptimizedImageUrl, type ImageBucket } from '@/utils/optimizedImages';
 
 type ResponsiveCardImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
@@ -18,13 +18,16 @@ export default function ResponsiveCardImage({
   ...imageProps
 }: ResponsiveCardImageProps) {
   const [useOriginal, setUseOriginal] = useState(false);
+
+  useEffect(() => {
+    setUseOriginal(false);
+  }, [src]);
   const optimizedSrc = bucket && !useOriginal ? getOptimizedImageUrl(bucket, src) || src : src;
   const optimizedSrcSet = bucket && !useOriginal
     ? getOptimizedImageSrcSet(bucket, src)
     : null;
 
   const handleError = (event: SyntheticEvent<HTMLImageElement, Event>) => {
-    const image = event.currentTarget;
     if (!useOriginal && optimizedSrc !== src) {
       setUseOriginal(true);
       return;
