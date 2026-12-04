@@ -1,4 +1,5 @@
 import { Award, MapPin, Users, Heart } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
 import aboutHero from '@/assets/about-hero.jpeg';
@@ -6,6 +7,7 @@ import aboutHero from '@/assets/about-hero.jpeg';
 const About = () => {
   return (
     <>
+      <Helmet><link rel="preload" as="image" href={aboutHero} fetchPriority="high" /></Helmet>
       <SEO
         title="About Bush & Wine Adventures | Expert Safari & Travel Company Kenya"
         description="Learn about Bush & Wine Adventures - your trusted partner for safari adventures, beach holidays, and cultural tours across Kenya and East Africa. Licensed, experienced, and passionate about creating unforgettable memories."
@@ -18,7 +20,7 @@ const About = () => {
             src={aboutHero}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-[34%_center] md:object-center"
             loading="eager"
             fetchPriority="high"
             decoding="async"

@@ -1,6 +1,7 @@
 import { Briefcase, Ship, GraduationCap, Mountain, Trees, Plane, Car, Info } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
+import { Helmet } from 'react-helmet-async';
 
 const Services = () => {
   const services = [
@@ -48,6 +49,10 @@ const Services = () => {
 
   return (
     <>
+      <Helmet>
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
+        <link rel="preload" as="image" href="https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1200&q=70" fetchPriority="high" />
+      </Helmet>
       <SEO 
         title="Our Services - Bush & Wine Adventures"
         description="Explore our comprehensive travel services including safaris, cruises, corporate tours, trekking, and more across East Africa."
@@ -57,10 +62,12 @@ const Services = () => {
       <section className="relative h-[40vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1523805009345-7448845a9e53?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=75"
+            src="https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1200&q=70"
+            srcSet="https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=640&q=68 640w, https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=960&q=70 960w, https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1200&q=70 1200w"
+            sizes="100vw"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-[center_45%]"
             loading="eager"
             fetchPriority="high"
             decoding="async"

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -67,6 +68,7 @@ const Contact = () => {
 
   return (
     <>
+      <Helmet><link rel="preload" as="image" href={heroBeach} fetchPriority="high" /></Helmet>
       <SEO
         title="Contact Bush & Wine Adventures | Book Your Safari or Beach Holiday"
         description="Get in touch with Bush & Wine Adventures. Call, email, or WhatsApp us to book your safari, beach holiday, or custom tour in Kenya and East Africa."
@@ -79,7 +81,7 @@ const Contact = () => {
             src={heroBeach}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-[center_52%]"
             loading="eager"
             fetchPriority="high"
             decoding="async"
