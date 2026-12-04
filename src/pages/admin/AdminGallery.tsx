@@ -36,6 +36,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { gallerySeedImages, heroSeedImages, SeedImage } from '@/data/imageSeedData';
+import { createOptimizedVariantFromUrl, uploadOptimizedImage } from '@/utils/optimizedImages';
 
 // Import all gallery images
 import busImg from '@/assets/gallery/bus.jpg';
@@ -93,6 +94,8 @@ export default function AdminGallery() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [optimizing, setOptimizing] = useState(false);
+  const [optimizationProgress, setOptimizationProgress] = useState('');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewImageIndex, setPreviewImageIndex] = useState<number>(0);
   const [heroVideoUrl, setHeroVideoUrl] = useState<string>('/videos/hero-video.mp4');
@@ -158,6 +161,45 @@ export default function AdminGallery() {
     }
   }
 
+  async function optimizeExistingImages() {
+    if (optimizing) return;
+    setOptimizing(true);
+    let completed = 0;
+    let failed = 0;
+    try {
+      const [{ data: galleryRows, error: galleryError }, { data: packageRows, error: packageError }] = await Promise.all([
+        supabase.from('website_images').select('url').eq('category', 'gallery').eq('is_active', true),
+        supabase.from('tour_packages').select('image_url').eq('is_active', true).not('image_url', 'is', null),
+      ]);
+      if (galleryError) throw galleryError;
+      if (packageError) throw packageError;
+      const tasks = [
+        ...(galleryRows || []).map((row) => ({ bucket: 'website-images' as const, url: row.url })),
+        ...(packageRows || []).filter((row) => row.image_url).map((row) => ({ bucket: 'tour-images' as const, url: row.image_url as string })),
+      ];
+      for (const task of tasks) {
+        setOptimizationProgress(`Optimizing ${completed + failed + 1} of ${tasks.length} images…`);
+        try {
+          await createOptimizedVariantFromUrl(task.bucket, task.url);
+          completed++;
+        } catch (error) {
+          console.warn('Image optimization skipped:', task.url, error);
+          failed++;
+        }
+      }
+      toast({
+        title: 'Image optimization finished',
+        description: `${completed} optimized; ${failed} skipped. Original images were kept unchanged.`,
+        variant: failed > 0 && completed === 0 ? 'destructive' : 'default',
+      });
+    } catch (error: any) {
+      toast({ title: 'Optimization failed', description: error.message || 'Could not optimize existing images.', variant: 'destructive' });
+    } finally {
+      setOptimizationProgress('');
+      setOptimizing(false);
+    }
+  }
+
   async function importSeedImages() {
     const seedImages = activeTab === 'gallery' ? gallerySeedImages : heroSeedImages;
     
@@ -202,6 +244,7 @@ export default function AdminGallery() {
             failCount++;
             continue;
           }
+          await uploadOptimizedImage('website-images', fileName, blob, 960, 720);
 
           // Get public URL
           const { data: { publicUrl } } = supabase.storage
@@ -310,6 +353,7 @@ export default function AdminGallery() {
         .upload(fileName, selectedFile);
 
       if (uploadError) throw uploadError;
+      await uploadOptimizedImage('website-images', fileName, selectedFile, 960, 720);
 
       // Get public URL
       const { data: { publicUrl } } = supabase.storage
@@ -547,6 +591,12 @@ export default function AdminGallery() {
         <p className="text-muted-foreground">
           Manage gallery and hero images for the website
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button onClick={optimizeExistingImages} disabled={optimizing}>
+            {optimizing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Optimizing images…</> : 'Optimize existing Gallery & Package images'}
+          </Button>
+          {optimizationProgress && <span className="text-sm text-muted-foreground" role="status">{optimizationProgress}</span>}
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'gallery' | 'hero')}>
