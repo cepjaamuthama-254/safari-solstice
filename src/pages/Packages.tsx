@@ -101,7 +101,7 @@ const Packages = () => {
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div className="relative h-64 overflow-hidden bg-muted">
                     {pkg.image_url && (
-                      <img src={getOptimizedImageUrl('tour-images', pkg.image_url) || pkg.image_url} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" />
+                      <img src={getOptimizedImageUrl('tour-images', pkg.image_url) || pkg.image_url} data-original={pkg.image_url || ''} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" onError={(event) => { const image = event.currentTarget; if (image.src !== image.dataset.original) image.src = image.dataset.original || image.src; }} />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
