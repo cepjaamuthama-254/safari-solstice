@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { uploadOptimizedImage } from '@/utils/optimizedImages';
 
 export interface SupabaseTourPackage {
   id: string;
@@ -78,8 +79,9 @@ class SupabasePackagesService {
     const fileExt = file.name.split('.').pop();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
     const filePath = `packages/${fileName}`;
-    const { error: uploadError } = await supabase.storage.from('tour-images').upload(filePath, file);
+    const { error: uploadError } = await supabase.storage.from('tour-images').upload(filePath, file, { cacheControl: '31536000' });
     if (uploadError) throw uploadError;
+    await uploadOptimizedImage('tour-images', filePath, file, 960, 640);
     const { data: { publicUrl } } = supabase.storage.from('tour-images').getPublicUrl(filePath);
     return publicUrl;
   }
