@@ -95,7 +95,7 @@ const App = () => (
                       <ScrollToTop />
                       <Header />
                       <main className="flex-grow animate-fade-in">
-                        <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+                        <Suspense fallback={<RouteLoading />}>
                         <Routes>
                           <Route path="/" element={<Index />} />
                           <Route path="/about" element={<About />} />
