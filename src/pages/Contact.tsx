@@ -74,12 +74,16 @@ const Contact = () => {
 
       {/* Hero */}
       <section className="relative h-96 flex items-center justify-center overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${heroBeach})`,
-          }}
-        >
+        <div className="absolute inset-0">
+          <img
+            src={heroBeach}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
           <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/70" />
         </div>
         <div className="relative z-10 text-center text-white px-4">
@@ -176,13 +180,13 @@ const Contact = () => {
                   <h3 className="text-lg font-semibold text-center mb-4">Payment Options</h3>
                   <div className="flex flex-col gap-3 items-center">
                     <div className="bg-card border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300 w-full max-w-[200px]">
-                      <ResponsiveCardImage src={mpesaLogo} alt="Lipa Na M-PESA" className="w-full h-auto object-contain" />
+                      <ResponsiveCardImage src={mpesaLogo} alt="Lipa Na M-PESA" className="w-full h-auto object-contain" loading="lazy" />
                     </div>
                     <div className="bg-card border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300 w-full max-w-[200px]">
-                      <ResponsiveCardImage src={paymentMethods} alt="Accepted Payment Methods: Visa, MasterCard, Maestro" className="w-full h-auto object-contain" />
+                      <ResponsiveCardImage src={paymentMethods} alt="Accepted Payment Methods: Visa, MasterCard, Maestro" className="w-full h-auto object-contain" loading="lazy" />
                     </div>
                     <div className="bg-card border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300 w-full max-w-[200px]">
-                      <ResponsiveCardImage src={paypalLogo} alt="PayPal Accepted" className="w-full h-auto object-contain" />
+                      <ResponsiveCardImage src={paypalLogo} alt="PayPal Accepted" className="w-full h-auto object-contain" loading="lazy" />
                     </div>
                   </div>
                 </div>
