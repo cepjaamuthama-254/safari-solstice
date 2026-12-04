@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { getOptimizedImageUrl } from '@/utils/optimizedImages';
 
 import masaiMara from '@/assets/masai-mara.jpg';
 import heroSafari from '@/assets/hero-safari.jpg';
@@ -45,7 +46,7 @@ const Gallery = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const { getSetting } = useSiteSettings();
-  const { data: images = fallbackImages, isLoading: loading } = useQuery<GalleryImage[]>({
+  const { data: images = fallbackImages } = useQuery<GalleryImage[]>({
     queryKey: ['gallery-images'],
     queryFn: async () => {
       try {
@@ -123,12 +124,7 @@ const Gallery = () => {
 
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-2 text-muted-foreground">Loading gallery...</span>
-            </div>
-          ) : (
+          {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {images.map((image, idx) => (
                 <div
@@ -137,7 +133,7 @@ const Gallery = () => {
                   onClick={() => openLightbox(image.url, idx)}
                 >
                   <img
-                    src={image.url}
+                    src={getOptimizedImageUrl('website-images', image.url) || image.url}
                     alt={image.alt}
                     className="w-full h-full object-contain transition-opacity duration-300 group-hover:opacity-90"
                     loading="lazy"
@@ -151,7 +147,7 @@ const Gallery = () => {
                 </div>
               ))}
             </div>
-          )}
+          }
         </div>
       </section>
 
