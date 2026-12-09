@@ -124,7 +124,7 @@ const Packages = () => {
               <p>Current package prices are temporarily unavailable.</p>
               <Button variant="outline" className="mt-4" onClick={() => refetch()}>Try Again</Button>
             </div>
-          ) : !useSupabase ? (
+          ) : (
             <div className="py-12 text-center text-muted-foreground">No published packages are currently available.</div>
           )}
 
