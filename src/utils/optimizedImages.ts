@@ -78,12 +78,12 @@ export async function uploadOptimizedImage(
   maxWidth = 1440,
   maxHeight = 1080,
 ): Promise<string> {
-  const variantWidths = [480, 960, maxWidth].filter((width, index, widths) => width <= maxWidth && widths.indexOf(width) === index);
+  const variantWidths = [480, 960, 1440].filter((width, index, widths) => widths.indexOf(width) === index);
   let largeUrl = '';
 
   for (const width of variantWidths) {
     const height = Math.max(1, Math.round(maxHeight * (width / maxWidth)));
-    const path = width === maxWidth
+    const path = width === 1440
       ? `optimized/${originalPath}.webp`
       : `optimized/${width}/${originalPath}.webp`;
     const url = await uploadVariant(bucket, path, source, width, height);
