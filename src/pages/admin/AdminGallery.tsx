@@ -167,29 +167,41 @@ export default function AdminGallery() {
     let completed = 0;
     let failed = 0;
     try {
-      const [{ data: galleryRows, error: galleryError }, { data: packageRows, error: packageError }] = await Promise.all([
-        supabase.from('website_images').select('url').eq('category', 'gallery').eq('is_active', true),
+      const [{ data: websiteRows, error: websiteError }, { data: packageRows, error: packageError }] = await Promise.all([
+        supabase.from('website_images').select('url, category').eq('is_active', true).not('url', 'is', null),
         supabase.from('tour_packages').select('image_url').eq('is_active', true).not('image_url', 'is', null),
       ]);
-      if (galleryError) throw galleryError;
+      if (websiteError) throw websiteError;
       if (packageError) throw packageError;
-      const tasks = [
-        ...(galleryRows || []).map((row) => ({ bucket: 'website-images' as const, url: row.url })),
-        ...(packageRows || []).filter((row) => row.image_url).map((row) => ({ bucket: 'tour-images' as const, url: row.image_url as string })),
-      ];
-      for (const task of tasks) {
-        setOptimizationProgress(`Optimizing ${completed + failed + 1} of ${tasks.length} images…`);
-        try {
-          await createOptimizedVariantFromUrl(task.bucket, task.url);
-          completed++;
-        } catch (error) {
-          console.warn('Image optimization skipped:', task.url, error);
-          failed++;
-        }
+
+      const uniqueTasks = new Map<string, { bucket: 'website-images' | 'tour-images'; url: string }>();
+      for (const row of websiteRows || []) {
+        if (row.url) uniqueTasks.set(`website-images:${row.url}`, { bucket: 'website-images', url: row.url });
       }
+      for (const row of packageRows || []) {
+        if (row.image_url) uniqueTasks.set(`tour-images:${row.image_url}`, { bucket: 'tour-images', url: row.image_url });
+      }
+      const tasks = Array.from(uniqueTasks.values());
+
+      for (let index = 0; index < tasks.length; index += 3) {
+        const batch = tasks.slice(index, index + 3);
+        setOptimizationProgress(`Optimizing ${Math.min(index + batch.length, tasks.length)} of ${tasks.length} website images…`);
+        const results = await Promise.all(batch.map(async (task) => {
+          try {
+            await createOptimizedVariantFromUrl(task.bucket, task.url, 1440, 1080);
+            return true;
+          } catch (error) {
+            console.warn('Image optimization skipped:', task.url, error);
+            return false;
+          }
+        }));
+        completed += results.filter(Boolean).length;
+        failed += results.filter((result) => !result).length;
+      }
+
       toast({
-        title: 'Image optimization finished',
-        description: `${completed} optimized; ${failed} skipped. Original images were kept unchanged.`,
+        title: 'Website image optimization finished',
+        description: `${completed} optimized; ${failed} skipped. All active website image categories and package images were checked. Original images were kept unchanged.`,
         variant: failed > 0 && completed === 0 ? 'destructive' : 'default',
       });
     } catch (error: any) {
@@ -244,7 +256,7 @@ export default function AdminGallery() {
             failCount++;
             continue;
           }
-          await uploadOptimizedImage('website-images', fileName, blob, 960, 720);
+          await uploadOptimizedImage('website-images', fileName, blob, 1440, 1080);
 
           // Get public URL
           const { data: { publicUrl } } = supabase.storage
@@ -353,7 +365,7 @@ export default function AdminGallery() {
         .upload(fileName, selectedFile);
 
       if (uploadError) throw uploadError;
-      await uploadOptimizedImage('website-images', fileName, selectedFile, 960, 720);
+      await uploadOptimizedImage('website-images', fileName, selectedFile, 1440, 1080);
 
       // Get public URL
       const { data: { publicUrl } } = supabase.storage
@@ -593,7 +605,7 @@ export default function AdminGallery() {
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={optimizeExistingImages} disabled={optimizing}>
-            {optimizing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Optimizing images…</> : 'Optimize existing Gallery & Package images'}
+            {optimizing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Optimizing images…</> : 'Optimize all existing website images'}
           </Button>
           {optimizationProgress && <span className="text-sm text-muted-foreground" role="status">{optimizationProgress}</span>}
         </div>
