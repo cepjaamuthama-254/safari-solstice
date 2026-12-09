@@ -90,7 +90,7 @@ const Packages = () => {
                 <Card key={pkg.id} className="overflow-hidden card-hover">
                   <div className="relative h-64 overflow-hidden bg-muted">
                     {pkg.image_url && (
-                      <ResponsiveCardImage src={pkg.image_url} bucket="tour-images" alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" />
+                      <ResponsiveCardImage src={pkg.image_url} bucket="tour-images" alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" loading={idx < 3 ? "eager" : "lazy"} fetchPriority={idx < 3 ? "high" : "auto"} />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
                       <div className="text-white">
