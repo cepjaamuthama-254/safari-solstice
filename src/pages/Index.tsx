@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
 import ResponsiveCardImage from '@/components/ResponsiveCardImage';
-import { packages as staticPackages } from '@/data/packages';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
@@ -96,6 +95,7 @@ const Index = () => {
   }, []);
   const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [packageLoadError, setPackageLoadError] = useState(false);
   const [heroVideoUrl, setHeroVideoUrl] = useState<string | null>(null);
   const { getSetting } = useSiteSettings();
 
@@ -104,7 +104,7 @@ const Index = () => {
 
     supabasePackagesService.getPublishedPackages()
       .then((data) => { if (!cancelled) setSupabasePackages(data); })
-      .catch((error) => console.error('Failed to load packages:', error))
+      .catch((error) => { console.error('Failed to load packages:', error); if (!cancelled) setPackageLoadError(true); })
       .finally(() => { if (!cancelled) setLoading(false); });
 
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -146,10 +146,8 @@ const Index = () => {
     };
   }, []);
 
-  // Use Supabase packages if available, otherwise fall back to static featured packages
+  // Public package prices must always come from the live Supabase records.
   const useSupabase = supabasePackages.length > 0;
-  const featuredStaticPackages = staticPackages.filter((pkg) => pkg.featured).slice(0, 6);
-  const featuredPackages = useSupabase ? supabasePackages.slice(0, 6) : featuredStaticPackages;
 
   // Get dynamic content with fallbacks
   const heroTitleLine1 = getSetting('hero', 'title_line1', 'Discover the Wild Beauty of');
@@ -299,8 +297,12 @@ const Index = () => {
                   <div className="p-6">
                     <p className="text-muted-foreground mb-4 line-clamp-2">{pkg.description}</p>
                     <div className="flex items-center justify-between">
-                      <div className="text-2xl font-bold text-primary">
-                        {pkg.currency === 'USD' ? `$${pkg.price}` : `KES ${pkg.price.toLocaleString()}`}
+                      <div className="space-y-1">
+                        {pkg.price_resident > 0 && <div className="text-lg font-bold text-primary">Residents: KES {pkg.price_resident.toLocaleString()}</div>}
+                        {pkg.price_non_resident > 0 && <div className="text-lg font-bold text-accent">Non-residents: ${pkg.price_non_resident.toLocaleString()}</div>}
+                        {pkg.price_resident <= 0 && pkg.price_non_resident <= 0 && pkg.price > 0 && (
+                          <div className="text-lg font-bold text-primary">{pkg.currency === 'USD' ? `${pkg.price.toLocaleString()}` : `KES ${pkg.price.toLocaleString()}`}</div>
+                        )}
                       </div>
                       <Link to={`/package/${pkg.id}`}>
                         <Button variant="outline">View Details</Button>
@@ -310,41 +312,9 @@ const Index = () => {
                 </Card>
               ))
             ) : (
-              // Static packages (fallback)
-              featuredStaticPackages.map((pkg, idx) => (
-                <Card
-                  key={pkg.id}
-                  className="overflow-hidden card-hover animate-scale-in"
-                  style={{ animationDelay: `${idx * 0.1}s` }}
-                >
-                  <div className="relative h-64 overflow-hidden bg-muted">
-                    <ResponsiveCardImage
-                      src={pkg.featured_image}
-                      alt={pkg.title}
-                      className="absolute inset-0 h-full w-full object-contain"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                      <div className="text-white">
-                        <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">
-                          {pkg.category.toUpperCase()}
-                        </span>
-                        <h3 className="text-2xl font-bold">{pkg.title}</h3>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <p className="text-muted-foreground mb-4">{pkg.summary}</p>
-                    <div className="flex items-center justify-between">
-                      <div className="text-2xl font-bold text-primary">
-                        {pkg.price_usd ? `$${pkg.price_usd}` : `KES ${pkg.price_kes?.toLocaleString()}`}
-                      </div>
-                      <Link to={`/packages/${pkg.slug}`}>
-                        <Button variant="outline">View Details</Button>
-                      </Link>
-                    </div>
-                  </div>
-                </Card>
-              ))
+              <div className="col-span-full py-12 text-center text-muted-foreground" role="status">
+                {loading ? 'Loading current package prices…' : packageLoadError ? 'Current package prices are temporarily unavailable. Please try again shortly.' : 'No published packages are currently available.'}
+              </div>
             )}
           </div>
 

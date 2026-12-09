@@ -6,13 +6,12 @@ import { Card } from '@/components/ui/card';
 import SEO from '@/components/SEO';
 import ResponsiveCardImage from '@/components/ResponsiveCardImage';
 import { supabasePackagesService, SupabaseTourPackage } from '@/services/supabasePackages';
-import { packages as staticPackages } from '@/data/packages';
 import masaiMara from '@/assets/masai-mara.jpg';
 
 
 const Packages = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const { data: supabasePackages = [], isLoading: loading } = useQuery({
+  const { data: supabasePackages = [], isLoading: loading, isError, refetch } = useQuery({
     queryKey: ['published-packages'],
     queryFn: () => supabasePackagesService.getPublishedPackages(),
     staleTime: 5 * 60 * 1000,
@@ -33,9 +32,6 @@ const Packages = () => {
   const filteredSupabasePackages = selectedCategory === 'all'
     ? supabasePackages
     : supabasePackages.filter(pkg => pkg.category === selectedCategory);
-  const filteredStaticPackages = selectedCategory === 'all'
-    ? staticPackages
-    : staticPackages.filter(pkg => pkg.category === selectedCategory);
 
   const formatPrice = (pkg: SupabaseTourPackage) => {
     const hasResidentPrice = pkg.price_resident && pkg.price_resident > 0;
@@ -86,17 +82,8 @@ const Packages = () => {
 
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          {loading && !useSupabase ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredStaticPackages.map((pkg, idx) => (
-                <Card key={pkg.id} className="overflow-hidden card-hover">
-                  <div className="relative h-64 overflow-hidden bg-muted">
-                    <ResponsiveCardImage src={getImageUrl(pkg.featured_image)} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" loading={idx < 3 ? 'eager' : 'lazy'} fetchPriority={idx === 0 ? 'high' : 'auto'} />
-                  </div>
-                  <div className="p-6"><h3 className="text-2xl font-bold mb-3 text-primary">{pkg.title}</h3><p className="text-muted-foreground line-clamp-3">{pkg.summary}</p></div>
-                </Card>
-              ))}
-            </div>
+          {loading ? (
+            <div className="py-12 text-center text-muted-foreground" role="status">Loading current package prices…</div>
           ) : useSupabase ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredSupabasePackages.map((pkg, idx) => (
@@ -132,42 +119,15 @@ const Packages = () => {
                 </Card>
               ))}
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredStaticPackages.map((pkg) => (
-                <Card key={pkg.id} className="overflow-hidden card-hover">
-                  <div className="relative h-64 overflow-hidden bg-muted">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/80 to-accent/60" />
-                    <ResponsiveCardImage src={getImageUrl(pkg.featured_image)} alt={pkg.title} className="absolute inset-0 h-full w-full object-contain" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                      <div className="text-white"><span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full mb-2">{pkg.category.toUpperCase()}</span></div>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-2xl font-bold mb-3 text-primary">{pkg.title}</h3>
-                    <p className="text-muted-foreground mb-4 line-clamp-3">{pkg.summary}</p>
-                    {pkg.validity_start && pkg.validity_end && <p className="text-sm text-muted-foreground mb-3">Valid: {new Date(pkg.validity_start).toLocaleDateString()} - {new Date(pkg.validity_end).toLocaleDateString()}</p>}
-                    <div className="flex items-center justify-between mt-4">
-                      <div className="flex-1">
-                        {(pkg.price_usd || pkg.price_kes || pkg.room_rates) ? (
-                          <div className="space-y-1">
-                            {pkg.price_kes && <div className="text-lg font-bold text-primary"><span className="text-xs font-normal text-muted-foreground">Citizens: </span>KES {pkg.price_kes.toLocaleString()}</div>}
-                            {pkg.price_usd && <div className="text-lg font-bold text-accent"><span className="text-xs font-normal text-muted-foreground">Non-residents: </span>${pkg.price_usd}</div>}
-                            {!pkg.price_usd && !pkg.price_kes && pkg.room_rates && <div className="text-lg font-bold text-primary">From KES {Object.values(pkg.room_rates)[0]?.toLocaleString()}</div>}
-                          </div>
-                        ) : (
-                          <Link to="/contact"><Button variant="default" className="bg-primary hover:bg-primary-hover">Inquire</Button></Link>
-                        )}
-                      </div>
-                      <Link to={`/packages/${pkg.slug}`}><Button variant="outline">View Details</Button></Link>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+          ) : isError ? (
+            <div className="py-12 text-center text-muted-foreground">
+              <p>Current package prices are temporarily unavailable.</p>
+              <Button variant="outline" className="mt-4" onClick={() => refetch()}>Try Again</Button>
             </div>
+          ) : (
+            <div className="py-12 text-center text-muted-foreground">No published packages are currently available.</div>
           )}
 
-          {!loading && !useSupabase && filteredStaticPackages.length === 0 && <div className="text-center py-12"><p className="text-xl text-muted-foreground">No packages found in this category.</p></div>}
           {!loading && useSupabase && filteredSupabasePackages.length === 0 && <div className="text-center py-12"><p className="text-xl text-muted-foreground">No packages found in this category.</p></div>}
         </div>
       </section>

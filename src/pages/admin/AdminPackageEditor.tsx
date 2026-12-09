@@ -160,9 +160,25 @@ export default function AdminPackageEditor() {
   async function onSubmit(data: PackageFormData) {
     try {
       setLoading(true);
+
+      // Keep legacy price/currency fields in sync with dual pricing so older
+      // consumers cannot continue displaying a previous amount.
+      const pricingData = {
+        ...data,
+        price: data.price_non_resident > 0
+          ? data.price_non_resident
+          : data.price_resident > 0
+            ? data.price_resident
+            : data.price,
+        currency: data.price_non_resident > 0
+          ? 'USD'
+          : data.price_resident > 0
+            ? 'KES'
+            : data.currency,
+      };
       
       if (isEdit) {
-        await supabasePackagesService.updatePackage(id!, data);
+        await supabasePackagesService.updatePackage(id!, pricingData);
         toast({
           title: 'Package updated',
           description: 'Package has been successfully updated.',
@@ -171,10 +187,10 @@ export default function AdminPackageEditor() {
         await supabasePackagesService.createPackage({
           title: data.title,
           description: data.description || null,
-          price: data.price,
-          price_resident: data.price_resident,
-          price_non_resident: data.price_non_resident,
-          currency: data.currency,
+          price: pricingData.price,
+          price_resident: pricingData.price_resident,
+          price_non_resident: pricingData.price_non_resident,
+          currency: pricingData.currency,
           category: data.category,
           duration: data.duration || null,
           image_url: data.image_url || null,
