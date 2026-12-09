@@ -75,13 +75,22 @@ export async function uploadOptimizedImage(
   bucket: ImageBucket,
   originalPath: string,
   source: Blob,
-  maxWidth = 960,
-  maxHeight = 720,
+  maxWidth = 1440,
+  maxHeight = 1080,
 ): Promise<string> {
-  const smallWidth = Math.max(1, Math.round(maxWidth / 2));
-  const smallHeight = Math.max(1, Math.round(maxHeight / 2));
-  await uploadVariant(bucket, `optimized/480/${originalPath}.webp`, source, smallWidth, smallHeight);
-  return uploadVariant(bucket, `optimized/${originalPath}.webp`, source, maxWidth, maxHeight);
+  const variantWidths = [480, 960, 1440].filter((width, index, widths) => widths.indexOf(width) === index);
+  let largeUrl = '';
+
+  for (const width of variantWidths) {
+    const height = Math.max(1, Math.round(maxHeight * (width / maxWidth)));
+    const path = width === 1440
+      ? `optimized/${originalPath}.webp`
+      : `optimized/${width}/${originalPath}.webp`;
+    const url = await uploadVariant(bucket, path, source, width, height);
+    if (width === maxWidth) largeUrl = url;
+  }
+
+  return largeUrl;
 }
 
 export function getOptimizedImageUrl(
@@ -102,15 +111,16 @@ export function getOptimizedImageSrcSet(
   const originalPath = getOriginalStoragePath(bucket, originalUrl);
   if (!originalPath) return null;
   const smallUrl = supabase.storage.from(bucket).getPublicUrl(`optimized/480/${originalPath}.webp`).data.publicUrl;
-  const mediumUrl = supabase.storage.from(bucket).getPublicUrl(`optimized/${originalPath}.webp`).data.publicUrl;
-  return `${smallUrl} 480w, ${mediumUrl} 960w`;
+  const mediumUrl = supabase.storage.from(bucket).getPublicUrl(`optimized/960/${originalPath}.webp`).data.publicUrl;
+  const largeUrl = supabase.storage.from(bucket).getPublicUrl(`optimized/${originalPath}.webp`).data.publicUrl;
+  return `${smallUrl} 480w, ${mediumUrl} 960w, ${largeUrl} 1440w`;
 }
 
 export async function createOptimizedVariantFromUrl(
   bucket: ImageBucket,
   originalUrl: string,
-  maxWidth = 960,
-  maxHeight = 720,
+  maxWidth = 1440,
+  maxHeight = 1080,
 ): Promise<void> {
   const originalPath = getOriginalStoragePath(bucket, originalUrl);
   if (!originalPath) throw new Error('This image is not stored in the expected Supabase bucket.');

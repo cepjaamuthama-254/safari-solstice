@@ -14,6 +14,7 @@ export default function ResponsiveCardImage({
   sizes = '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw',
   loading = 'lazy',
   decoding = 'async',
+  fetchPriority = loading === 'eager' ? 'high' : 'auto',
   onError,
   ...imageProps
 }: ResponsiveCardImageProps) {
@@ -44,6 +45,7 @@ export default function ResponsiveCardImage({
       alt={alt}
       loading={loading}
       decoding={decoding}
+      fetchPriority={fetchPriority}
       onError={handleError}
     />
   );
