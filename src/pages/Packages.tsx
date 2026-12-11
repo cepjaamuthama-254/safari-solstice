@@ -13,7 +13,22 @@ const Packages = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const { data: supabasePackages = [], isLoading: loading, isError, refetch } = useQuery({
     queryKey: ['published-packages'],
-    queryFn: () => supabasePackagesService.getPublishedPackages(),
+    queryFn: async () => {
+      let timeoutId: number | undefined;
+      try {
+        return await Promise.race([
+          supabasePackagesService.getPublishedPackages(),
+          new Promise<never>((_, reject) => {
+            timeoutId = window.setTimeout(
+              () => reject(new Error('Package prices request timed out')),
+              10000
+            );
+          }),
+        ]);
+      } finally {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      }
+    },
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     retry: 1,
@@ -121,7 +136,7 @@ const Packages = () => {
             </div>
           ) : isError ? (
             <div className="py-12 text-center text-muted-foreground">
-              <p>Current package prices are temporarily unavailable.</p>
+              <p>Package prices are taking longer than expected to load. Please try again.</p>
               <Button variant="outline" className="mt-4" onClick={() => refetch()}>Try Again</Button>
             </div>
           ) : (
