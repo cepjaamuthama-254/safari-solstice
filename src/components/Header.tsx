@@ -125,9 +125,9 @@ const Header = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  onMouseEnter={() => preloadPage(link.path)}
-                  onFocus={() => preloadPage(link.path)}
-                  onTouchStart={() => preloadPage(link.path)}
+                  onMouseEnter={() => preloadLink(link.path)}
+                  onFocus={() => preloadLink(link.path)}
+                  onTouchStart={() => preloadLink(link.path)}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`text-sm font-medium transition-colors hover:text-accent py-2 ${
                     location.pathname === link.path ? 'text-accent' : 'text-foreground'
