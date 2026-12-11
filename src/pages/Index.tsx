@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, Award, Shield, Users, Star } from 'lucide-react';
@@ -93,19 +94,19 @@ const Index = () => {
         if (data?.length) setTestimonials(data.map((r: any) => ({ name: r.author_name, text: r.comment, rating: r.rating, package_name: r.package_name, country_code: r.country_code, country: r.country, visited_on: r.visited_on })));
       });
   }, []);
-  const [supabasePackages, setSupabasePackages] = useState<SupabaseTourPackage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [packageLoadError, setPackageLoadError] = useState(false);
+  const { data: supabasePackages = [], isLoading: loading, isError: packageLoadError } = useQuery({
+    queryKey: ['published-packages'],
+    queryFn: () => supabasePackagesService.getPublishedPackages(),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
   const [heroVideoUrl, setHeroVideoUrl] = useState<string | null>(null);
   const { getSetting } = useSiteSettings();
 
   useEffect(() => {
     let cancelled = false;
-
-    supabasePackagesService.getPublishedPackages()
-      .then((data) => { if (!cancelled) setSupabasePackages(data); })
-      .catch((error) => { console.error('Failed to load packages:', error); if (!cancelled) setPackageLoadError(true); })
-      .finally(() => { if (!cancelled) setLoading(false); });
 
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const skipVideo = connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
