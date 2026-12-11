@@ -11,12 +11,12 @@ import masaiMara from '@/assets/masai-mara.jpg';
 
 const Packages = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const { data: supabasePackages = [], isLoading: loading, isError, refetch } = useQuery({
+  const { data: supabasePackages = [], isLoading: loading, isError } = useQuery({
     queryKey: ['published-packages'],
     queryFn: () => supabasePackagesService.getPublishedPackages(),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
-    retry: 1,
+    retry: false,
     refetchOnWindowFocus: false,
   });
 
@@ -121,8 +121,7 @@ const Packages = () => {
             </div>
           ) : isError ? (
             <div className="py-12 text-center text-muted-foreground">
-              <p>Current package prices are temporarily unavailable.</p>
-              <Button variant="outline" className="mt-4" onClick={() => refetch()}>Try Again</Button>
+              <p>Package prices are temporarily unavailable. Please check back shortly.</p>
             </div>
           ) : (
             <div className="py-12 text-center text-muted-foreground">No published packages are currently available.</div>

@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabasePackagesService } from '@/services/supabasePackages';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Phone, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,33 +23,25 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const queryClient = useQueryClient();
+
+  const preloadLink = (path: string) => {
+    preloadPage(path);
+    if (path === '/packages') {
+      void queryClient.prefetchQuery({
+        queryKey: ['published-packages'],
+        queryFn: () => supabasePackagesService.getPublishedPackages(),
+        staleTime: 5 * 60 * 1000,
+      });
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
 
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const slowConnection = connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
-    let cancelled = false;
-    let idleId: number | undefined;
-    let timerId: number | undefined;
-
-    const preloadPublicPages = () => {
-      if (cancelled || slowConnection) return;
-      ['/about', '/services', '/packages', '/gallery', '/contact'].forEach(preloadPage);
-    };
-
-    if (!slowConnection) {
-      const idleWindow = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number };
-      if (idleWindow.requestIdleCallback) idleId = idleWindow.requestIdleCallback(preloadPublicPages, { timeout: 2500 });
-      else timerId = window.setTimeout(preloadPublicPages, 1800);
-    }
-
     return () => {
-      cancelled = true;
       window.removeEventListener('scroll', handleScroll);
-      if (idleId !== undefined) (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
-      if (timerId !== undefined) window.clearTimeout(timerId);
     };
   }, []);
 
@@ -85,9 +79,9 @@ const Header = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                onMouseEnter={() => preloadPage(link.path)}
-                onFocus={() => preloadPage(link.path)}
-                onTouchStart={() => preloadPage(link.path)}
+                onMouseEnter={() => preloadLink(link.path)}
+                onFocus={() => preloadLink(link.path)}
+                onTouchStart={() => preloadLink(link.path)}
                 className={`text-sm font-medium transition-colors hover:text-accent ${
                   location.pathname === link.path ? 'text-accent' : 'text-foreground'
                 }`}
@@ -131,9 +125,9 @@ const Header = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  onMouseEnter={() => preloadPage(link.path)}
-                  onFocus={() => preloadPage(link.path)}
-                  onTouchStart={() => preloadPage(link.path)}
+                  onMouseEnter={() => preloadLink(link.path)}
+                  onFocus={() => preloadLink(link.path)}
+                  onTouchStart={() => preloadLink(link.path)}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`text-sm font-medium transition-colors hover:text-accent py-2 ${
                     location.pathname === link.path ? 'text-accent' : 'text-foreground'
